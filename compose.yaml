@@ -1,0 +1,109 @@
+# Production stack (single VPS). See README.md → Deployment.
+#   docker compose up -d --build
+#   docker compose run --rm migrate
+#   docker compose run --rm api python -m app.cli create-admin --username admin
+
+x-api-env: &api-env
+  MV_ENV: ${MV_ENV:-production}
+  MV_APP_ORIGIN: ${MV_APP_ORIGIN:?set MV_APP_ORIGIN in .env}
+  MV_COOKIE_SECURE: ${MV_COOKIE_SECURE:-true}
+  MV_CSRF_SECRET: ${MV_CSRF_SECRET:?set MV_CSRF_SECRET in .env}
+  MV_DATABASE_URL: postgresql+psycopg://mv_app:${MV_APP_DB_PASSWORD}@postgres:5432/mauvote
+  MV_MIGRATION_DATABASE_URL: postgresql+psycopg://mv_owner:${MV_DB_OWNER_PASSWORD}@postgres:5432/mauvote
+  MV_REDIS_URL: redis://redis:6379/0
+  MV_MEDIA_ROOT: /app/media
+  MV_VOTING_CODE_PEPPER: ${MV_VOTING_CODE_PEPPER:?set MV_VOTING_CODE_PEPPER in .env}
+  MV_DATA_ENCRYPTION_KEY: ${MV_DATA_ENCRYPTION_KEY:?set MV_DATA_ENCRYPTION_KEY in .env}
+  MV_TURNSTILE_SECRET: ${MV_TURNSTILE_SECRET:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mv_owner
+      POSTGRES_PASSWORD: ${MV_DB_OWNER_PASSWORD:?set MV_DB_OWNER_PASSWORD in .env}
+      POSTGRES_DB: mauvote
+      MV_APP_DB_PASSWORD: ${MV_APP_DB_PASSWORD:?set MV_APP_DB_PASSWORD in .env}
+    # Keep bind parameters out of the server log (they could include voter data).
+    command: ["postgres", "-c", "log_statement=none", "-c", "log_parameter_max_length=0",
+              "-c", "log_parameter_max_length_on_error=0"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mv_owner -d mauvote"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Rate-limit counters and short-lived voter sessions only: no persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb",
+              "--maxmemory-policy", "volatile-ttl"]
+    networks: [internal]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+    profiles: [tools]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment: *api-env
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    networks: [internal, edge]
+
+  # Opens and closes elections on schedule. Run exactly one.
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *api-env
+      # Owner role, used only for VACUUM after sealing an election (§10.4).
+      MV_MAINTENANCE_DATABASE_URL: postgresql+psycopg://mv_owner:${MV_DB_OWNER_PASSWORD}@postgres:5432/mauvote
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    networks: [edge]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+      - media:/srv/media:ro
+    depends_on: [api, web]
+    networks: [edge]
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+
+volumes:
+  pgdata: {}
+  media: {}

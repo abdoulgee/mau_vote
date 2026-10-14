@@ -1,0 +1,4 @@
+# ZAP baseline rule overrides (zap-baseline.py -c). Format: id<TAB>IGNORE|WARN|FAIL<TAB>reason
+# Everything not listed keeps ZAP's default level; any WARN fails the CI gate.
+# Add an IGNORE only with a reason, and review this file before each election season.
+10096	IGNORE	Timestamp disclosure: election opening/closing times are public by design
