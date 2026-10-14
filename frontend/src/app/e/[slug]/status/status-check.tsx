@@ -57,6 +57,10 @@ export function StatusCheck() {
         <Button type="submit" className="w-full" loading={lookup.isPending} disabled={!matric || code.length < 8}>
           Check status
         </Button>
+        <p className="text-sm text-slate-600">
+          Lost your voting code? Ask the ELCOM in person. After checking your identity they can issue a new code, and the old one stops
+          working.
+        </p>
       </form>
     </>
   );

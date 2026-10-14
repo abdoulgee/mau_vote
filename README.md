@@ -8,6 +8,8 @@ with a form (or simply vote in open mode) and vote from their phone.
 The design (threat model, data model, state machine) is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Election-day procedures, incidents, backups and the restore drill are in
 [docs/RUNBOOK.md](docs/RUNBOOK.md). Which test covers which requirement is in [docs/TESTING.md](docs/TESTING.md).
+To put it on a server, follow [docs/DEPLOY.md](docs/DEPLOY.md); before the first real election, run the
+[pilot](docs/PILOT.md).
 
 ## Status
 
@@ -196,8 +198,8 @@ backend/    FastAPI + SQLAlchemy + Alembic (modular monolith)
 frontend/   Next.js 16 (App Router) + Tailwind + TanStack Query
   src/proxy.ts    per-request CSP nonce, sign-in redirect
   e2e/            Playwright browser tests
-deploy/     nginx.conf, PostgreSQL role bootstrap, backup and restore-drill scripts
-docs/       architecture, operations runbook
+deploy/     nginx.conf, PostgreSQL role bootstrap, backup and restore-drill scripts, tls.sh, cron
+docs/       architecture, deployment, operations runbook, testing, pilot plan
 ```
 
 ## Security model (summary)
@@ -248,6 +250,9 @@ docs/       architecture, operations runbook
   authenticity rests on the hash matching the public results page.
 
 ## Deployment (single VPS)
+
+The full step-by-step guide (server preparation, HTTPS with Let's Encrypt, backups, cron, the
+staging rehearsal) is [docs/DEPLOY.md](docs/DEPLOY.md). In short:
 
 1. Install Docker. Copy `.env.example` to `.env` and fill in every secret (generate each with
    `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`).

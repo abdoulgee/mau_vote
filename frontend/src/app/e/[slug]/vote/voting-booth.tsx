@@ -361,7 +361,7 @@ function CheckIn({ slug, info, onBallot }: { slug: string; info: VotingInfoOut; 
             <Field label="Matric number" htmlFor="v-matric">
               <Input id="v-matric" autoCapitalize="characters" autoComplete="off" value={matric} onChange={(e) => setMatric(e.target.value)} />
             </Field>
-            <Field label="Voting code" htmlFor="v-code" hint={<Link href={`/e/${slug}/status`} className="underline">Lost your code? Check your registration</Link>}>
+            <Field label="Voting code" htmlFor="v-code" hint="Lost it? Ask the ELCOM in person for a new code.">
               <Input id="v-code" className="font-mono uppercase" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
             </Field>
           </>

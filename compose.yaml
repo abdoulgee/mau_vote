@@ -19,7 +19,7 @@ x-api-env: &api-env
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: docker.io/library/postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: mv_owner
@@ -41,7 +41,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: docker.io/library/redis:7-alpine
     restart: unless-stopped
     # Rate-limit counters and short-lived voter sessions only: no persistence.
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb",
@@ -92,7 +92,7 @@ services:
     networks: [edge]
 
   nginx:
-    image: nginx:1.27-alpine
+    image: docker.io/library/nginx:1.27-alpine
     restart: unless-stopped
     # Host ports are configurable for a staging copy on the same server.
     ports: ["${MV_HTTP_PORT:-80}:80", "${MV_HTTPS_PORT:-443}:443"]
@@ -100,7 +100,18 @@ services:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro,z
       - ./deploy/certs:/etc/nginx/certs:ro,z
       - media:/srv/media:ro
+      - certbot-www:/var/www/certbot:ro
     depends_on: [api, web]
+    networks: [edge]
+
+  # Let's Encrypt certificates (deploy/tls.sh). Run on demand, never as a daemon.
+  certbot:
+    image: docker.io/certbot/certbot:v5.7.0
+    profiles: [tools]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+      - ./deploy/certs:/certs:z
     networks: [edge]
 
 networks:
@@ -111,3 +122,5 @@ networks:
 volumes:
   pgdata: {}
   media: {}
+  letsencrypt: {}
+  certbot-www: {}

@@ -1,0 +1,17 @@
+# MAU VOTE scheduled jobs (docs/DEPLOY.md §7). Install on the server with:
+#   sudo cp deploy/cron/mauvote /etc/cron.d/mauvote && sudo chmod 644 /etc/cron.d/mauvote
+# then replace AGE_RECIPIENT with your age public key, and MAILTO with an address
+# that receives mail from this server (cron mails each job's output there).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=root
+
+# Nightly encrypted backup (RUNBOOK.md §4). Copy /srv/backups off-site afterwards.
+30 2 * * * mauvote cd /srv/mauvote && BACKUP_DIR=/srv/backups AGE_RECIPIENT=age1REPLACE_ME ./deploy/backup/backup.sh >> /var/log/mauvote/backup.log 2>&1
+
+# TLS renewal, twice a day (certbot renews only when under 30 days remain).
+17 4,16 * * * mauvote cd /srv/mauvote && ./deploy/tls.sh renew >> /var/log/mauvote/tls.log 2>&1
+
+# Daily audit anchor: its output is mailed to MAILTO, so a copy of the newest
+# audit hash lives off the server (RUNBOOK.md §2, "After publication").
+45 6 * * * mauvote cd /srv/mauvote && docker compose exec -T api python -m app.cli audit-anchor

@@ -42,7 +42,7 @@ examples below shorten this to `cli <command>`:
 1. Check the election's **Overview** tab: status `SCHEDULED`, with the opening and closing times
    you announced.
 2. Registry mode: check the **Voters** tab. Every approved student has received their voting
-   code. Students who lost theirs use the "Lost your code?" link on the vote page.
+   code. A student who lost theirs must come to the ELCOM in person: on the **Voters** tab, find them and use **New code** after checking their ID. The old code stops working and the reissue is audited.
 3. Share the public election link (`/e/<slug>`) with students.
 
 ### While voting is open
