@@ -1,6 +1,7 @@
 # Production stack (single VPS). See README.md → Deployment.
-#   docker compose up -d --build
+#   docker compose build && docker compose up -d postgres redis
 #   docker compose run --rm migrate
+#   docker compose up -d
 #   docker compose run --rm api python -m app.cli create-admin --username admin
 
 x-api-env: &api-env
@@ -30,7 +31,9 @@ services:
               "-c", "log_parameter_max_length_on_error=0"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+      # ,z relabels bind mounts for SELinux hosts (Fedora, RHEL, Rocky); Docker
+      # ignores it elsewhere. Without it the container cannot read the files.
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro,z
     networks: [internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mv_owner -d mauvote"]
@@ -91,10 +94,11 @@ services:
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
-    ports: ["80:80", "443:443"]
+    # Host ports are configurable for a staging copy on the same server.
+    ports: ["${MV_HTTP_PORT:-80}:80", "${MV_HTTPS_PORT:-443}:443"]
     volumes:
-      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./deploy/certs:/etc/nginx/certs:ro
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - ./deploy/certs:/etc/nginx/certs:ro,z
       - media:/srv/media:ro
     depends_on: [api, web]
     networks: [edge]

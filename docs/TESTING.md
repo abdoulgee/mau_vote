@@ -71,6 +71,8 @@ All of these except the load test also run in CI (`.github/workflows/ci.yml`).
   department, a mock election) before the first real election.
 - **Load at full scale.** The design target is 2,000 voters in 10 minutes on the staging server,
   but the load test has only been run on a laptop.
-- **The restore drill against a real backup.** The script's checks were run on a locally
-  restored copy, but decrypting a real `age` backup on the server is a manual step
-  (RUNBOOK.md §5).
+- **Encryption in the restore drill.** `backup.sh` and `restore-drill.sh` ran end to end against
+  the production compose stack, but with `age` stubbed out. Decrypting a real `age` backup is
+  first exercised on the server (RUNBOOK.md §5).
+- **The production stack itself** was rehearsed once, locally under Podman (ARCHITECTURE.md
+  §23). Repeat it on the real staging server before the pilot.

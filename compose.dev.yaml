@@ -14,7 +14,7 @@ services:
     volumes:
       - pgdata-dev:/var/lib/postgresql/data
       # Also creates the mauvote_test database used by pytest.
-      - ./deploy/postgres/dev-init:/docker-entrypoint-initdb.d:ro
+      - ./deploy/postgres/dev-init:/docker-entrypoint-initdb.d:ro,z  # z: SELinux hosts
   redis:
     image: redis:7-alpine
     ports: ["127.0.0.1:6379:6379"]

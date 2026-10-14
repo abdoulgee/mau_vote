@@ -8,6 +8,7 @@
 # the private key OFF the server. Retention (D12): backups taken while an
 # election was open are deleted 30 days after its results are published.
 set -eu
+umask 077  # backup files readable by the owner only
 : "${AGE_RECIPIENT:?set AGE_RECIPIENT to your age public key}"
 BACKUP_DIR="${BACKUP_DIR:-/srv/backups}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"

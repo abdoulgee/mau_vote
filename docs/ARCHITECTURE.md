@@ -1455,3 +1455,32 @@ Once these are approved, I'll start **Phase 0 + Phase 1** only, and pause for re
 - **Security gate.** The browser tests check the app's own headers, the per-request nonce,
   cookie flags and the cross-origin refusal. A ZAP passive baseline runs in CI
   (`.zap/rules.tsv` holds the documented exceptions) and locally with `make zap`.
+
+### Production stack rehearsal (2026-10-14)
+
+The production `compose.yaml` was built and run for the first time, under rootless Podman on
+Fedora, with `MV_ENV=production`, TLS through Nginx and Redis. Four deployment defects were
+found and fixed:
+
+- **Frontend image would not build.** `package-lock.json` lacked optional WebAssembly
+  dependencies (`@emnapi/*`) that newer npm requires, so `npm ci` failed in the image (and would
+  have failed in CI). The lock was regenerated with the container's npm, adding packages only.
+- **SELinux blocked the bind mounts.** PostgreSQL could not read its init script, which creates
+  `mv_app`, and Nginx its config and certificates. The mounts now use `,z`.
+- **Deploy order.** The documented order started the worker before migrations, causing
+  tracebacks until `migrate` ran. The README now migrates first.
+- **Backup file mode.** Backups were world-readable; `backup.sh` now sets `umask 077`.
+
+Then a scripted full election ran over HTTPS:
+- the admin was blocked until TOTP enrolment, then signed in with a code;
+- the department was onboarded through its one-time link;
+- registration normalised `rht-24u-2000`, a duplicate was refused, and early check-in was
+  refused;
+- 4 of 5 voters voted, a second vote was refused, and no results were visible while open;
+- the worker counted 3 seconds after closing, then verify, publish, a matching public hash,
+  the audit chain and participation all checked out.
+
+Public pages loaded in headless Chrome with no CSP violations. `backup.sh` and
+`restore-drill.sh` ran against the stack (with `age` stubbed); the drill passed.
+The runtime role was confirmed insert-only on ballots, ballot choices, audit logs and result
+entries.

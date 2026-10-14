@@ -252,12 +252,17 @@ docs/       architecture, operations runbook
 1. Install Docker. Copy `.env.example` to `.env` and fill in every secret (generate each with
    `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`).
 2. Put TLS certificates at `deploy/certs/fullchain.pem` and `privkey.pem`.
-3. Run:
+3. Run, in this order (migrations before the API and worker start):
    ```bash
-   docker compose up -d --build
+   docker compose build
+   docker compose up -d postgres redis
    docker compose run --rm migrate
+   docker compose up -d
    docker compose run --rm api python -m app.cli create-admin --username admin
    ```
+   With Podman, use `podman-compose` and add `--profile tools` to the `migrate` line. On
+   SELinux hosts (Fedora, RHEL, Rocky) the bind mounts are already relabelled (`,z`). A staging
+   copy on the same server can use other ports via `MV_HTTP_PORT` and `MV_HTTPS_PORT`.
 4. Sign in and turn on two-factor sign-in (required for the admin in production).
 5. Schedule `deploy/backup/backup.sh` nightly (encrypted with `age`; keep the key off the server)
    and copy the backups off-site. Run `deploy/backup/restore-drill.sh` before the first real
