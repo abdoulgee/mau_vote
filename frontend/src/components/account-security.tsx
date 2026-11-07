@@ -199,7 +199,7 @@ export function TwoFactorCard() {
           <>
             <p className="text-sm text-neutral-700">1. Scan this QR code with your authenticator app (or enter the key by hand).</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-            <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} className="rounded-md ring-1 ring-neutral-300/70" />
+            <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} className="rounded-md shadow-card" />
             <p className="font-mono text-sm break-all text-neutral-700">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
             <Field label="2. Enter the 6-digit code it shows" htmlFor="tf-code">
               <Input id="tf-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} className="font-mono tracking-widest" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />

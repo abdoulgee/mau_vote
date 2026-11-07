@@ -136,7 +136,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           setFilter(active ? { status: "", voted: "", disputed: "" } : { status: "", voted: "", disputed: "", ...next });
           setPage(1);
         }}
-        className={`rounded-lg px-3 py-2 text-left ring-1 ${active ? "bg-brand-100 ring-neutral-950" : "bg-white ring-neutral-300/70 hover:ring-neutral-400"}`}
+        className={`rounded-2xl px-3.5 py-2.5 text-left ${active ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white shadow-card hover:ring-1 hover:ring-neutral-300"}`}
       >
         <span className="block text-xs text-neutral-600">{label}</span>
         <span className="block text-lg font-semibold tabular-nums">{value ?? "—"}</span>

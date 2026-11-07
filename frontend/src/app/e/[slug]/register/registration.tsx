@@ -75,7 +75,7 @@ export function Registration() {
           </Alert>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-6 space-y-6 rounded-xl bg-white p-5 ring-1 ring-neutral-300/70" noValidate>
+        <form onSubmit={submit} className="mt-6 space-y-6 rounded-2xl bg-white p-5 shadow-card" noValidate>
           {register.isError && <Alert tone="error">{errorMessage(register.error)}</Alert>}
           <FormFields
             fields={f.fields}
@@ -122,7 +122,7 @@ function Success({ slug, result }: { slug: string; result: RegistrationOut }) {
       <p className="text-neutral-700">
         {result.full_name} · <span className="font-mono">{result.matric}</span>
       </p>
-      <div className="rounded-xl bg-neutral-950 p-5 text-center text-white sm:p-6">
+      <div className="rounded-3xl bg-neutral-900 p-5 text-center text-white sm:p-6">
         <p className="text-sm font-medium text-brand-300">Your voting code</p>
         <p className="mt-2 font-mono text-[1.65rem] font-semibold tracking-wider break-all select-all sm:text-3xl sm:tracking-widest">
           {result.voting_code}

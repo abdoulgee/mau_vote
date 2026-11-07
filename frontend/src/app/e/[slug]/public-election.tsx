@@ -42,24 +42,37 @@ export function PublicElection() {
         ? { href: `/e/${slug}/results`, label: "View results" }
         : null;
 
+  const candidateCount = e.positions.reduce((sum, p) => sum + p.candidates.length, 0);
+
   return (
     <>
-      <Link href="/" aria-label="MAU VOTE: all elections">
-        <Wordmark />
-      </Link>
-      <p className="mt-4 text-sm font-medium text-neutral-600">
-        {e.department_name} ({e.department_code}) · {e.management_name} ELCOM ·{" "}
-        <Link href={`/history/${e.department_code}`} className="text-brand-700 hover:underline">
-          past elections
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/" aria-label="MAU VOTE: all elections">
+          <Wordmark />
         </Link>
-      </p>
-      <div className="mt-1 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{e.title}</h1>
-        <StatusBadge status={e.status} />
+        <Link href={`/history/${e.department_code}`} className="text-sm font-medium text-brand-500 hover:underline">
+          Past elections
+        </Link>
       </div>
-      <p className="mt-2 text-sm text-neutral-600">
-        <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
-      </p>
+      {/* Feature card in the reference style: the election at a glance, on royal blue. */}
+      <section className="mt-5 rounded-3xl bg-brand-500 p-5 text-white sm:p-7">
+        <p className="text-sm font-medium text-brand-100">
+          {e.department_name} ({e.department_code}) · {e.management_name} ELCOM
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{e.title}</h1>
+        <p className="mt-2 text-sm text-brand-100">
+          <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+          <StatusBadge status={e.status} />
+          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
+            {e.positions.length} {e.positions.length === 1 ? "position" : "positions"}
+          </span>
+          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
+            {candidateCount} {candidateCount === 1 ? "candidate" : "candidates"}
+          </span>
+        </div>
+      </section>
       {e.description && <p className="mt-4 whitespace-pre-line text-neutral-700">{e.description}</p>}
 
       {cta && (
@@ -89,7 +102,7 @@ export function PublicElection() {
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-4 text-xl font-semibold text-neutral-900">Candidates</h2>
+        <h2 className="mb-3 text-lg font-semibold text-neutral-950">Candidates</h2>
         <BallotView positions={e.positions} />
       </section>
       {cta && <div className="h-20 sm:hidden" aria-hidden />}

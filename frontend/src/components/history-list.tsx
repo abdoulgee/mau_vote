@@ -12,7 +12,7 @@ export function HistoryList({ items, hrefFor }: { items: HistoryItem[]; hrefFor:
   return (
     <ol className="space-y-4">
       {items.map((item) => (
-        <li key={item.election_id} className="rounded-xl bg-white p-5 ring-1 ring-neutral-300/70">
+        <li key={item.election_id} className="rounded-2xl bg-white p-5 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link href={hrefFor(item)} className="text-base font-semibold text-neutral-900 hover:underline">
               {item.title}

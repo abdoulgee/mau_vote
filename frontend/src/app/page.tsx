@@ -19,7 +19,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mt-5 rounded-2xl bg-neutral-950 px-5 py-7 text-white sm:mt-8 sm:px-10 sm:py-10">
+      <section className="mt-5 rounded-3xl bg-neutral-900 px-5 py-7 text-white sm:mt-8 sm:px-10 sm:py-10">
         <p className="text-xs font-semibold tracking-wider text-brand-300 uppercase">Modibbo Adama University</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Departmental elections, online</h1>
         <p className="mt-3 max-w-xl text-neutral-300">
@@ -27,8 +27,8 @@ export default function Home() {
         </p>
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-3 rounded-xl bg-white/[0.07] p-3 ring-1 ring-white/10 sm:block">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-300 text-sm font-bold text-neutral-950">
+            <li key={step.title} className="flex gap-3 rounded-2xl bg-white/[0.06] p-3.5 sm:block">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white">
                 {i + 1}
               </span>
               <span className="block sm:mt-2">

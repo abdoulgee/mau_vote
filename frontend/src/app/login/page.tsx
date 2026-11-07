@@ -18,7 +18,7 @@ export default function LoginPage() {
         <p className="mt-1 text-sm text-neutral-600">
           For the System Administrator and department ELCOM accounts. Students do not sign in.
         </p>
-        <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-neutral-300/70">
+        <div className="mt-8 rounded-2xl bg-white p-6 shadow-card">
           <Suspense>
             <LoginForm />
           </Suspense>

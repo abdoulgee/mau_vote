@@ -25,12 +25,29 @@ export function StatusBadge({ status }: { status: ElectionStatus }) {
 }
 
 export function VotingWindow({ opensAt, closesAt }: { opensAt?: string | null; closesAt?: string | null }) {
-  if (!opensAt || !closesAt) return <span className="text-neutral-600">Not scheduled</span>;
+  if (!opensAt || !closesAt) return <span className="opacity-75">Not scheduled</span>;
   return (
     <span>
-      {formatDateTime(opensAt)} – {formatDateTime(closesAt)} <span className="text-neutral-600">(WAT)</span>
+      {formatDateTime(opensAt)} – {formatDateTime(closesAt)} <span className="opacity-75">(WAT)</span>
     </span>
   );
+}
+
+// Soft tints for initials avatars, picked from the name so a person keeps
+// their colour everywhere. Decorative only: the initials carry the identity.
+const AVATAR_TINTS = [
+  "bg-brand-100 text-brand-800",
+  "bg-amber-100 text-amber-900",
+  "bg-emerald-100 text-emerald-900",
+  "bg-rose-100 text-rose-900",
+  "bg-sky-100 text-sky-900",
+  "bg-violet-100 text-violet-900",
+];
+
+function tintFor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_TINTS[hash % AVATAR_TINTS.length];
 }
 
 export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?: string | null; size?: number }) {
@@ -48,7 +65,7 @@ export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?:
         width={size}
         height={size}
         unoptimized
-        className="shrink-0 rounded-full object-cover ring-1 ring-neutral-300/70"
+        className="shrink-0 rounded-full object-cover shadow-card"
         style={{ width: size, height: size }}
       />
     );
@@ -56,7 +73,7 @@ export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?:
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800"
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${tintFor(name)}`}
       style={{ width: size, height: size, fontSize: size / 2.8 }}
     >
       {initials}
@@ -116,7 +133,7 @@ export function BallotView({ positions, showMatric = false }: { positions: Ballo
           )}
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {position.candidates.map((candidate) => (
-              <li key={candidate.id} className="rounded-xl bg-white p-4 ring-1 ring-neutral-300/70">
+              <li key={candidate.id} className="rounded-2xl bg-white p-4 shadow-card">
                 <div className="flex items-center gap-3">
                   <Avatar name={candidate.full_name} photoUrl={candidate.photo_url} />
                   <div className="min-w-0">

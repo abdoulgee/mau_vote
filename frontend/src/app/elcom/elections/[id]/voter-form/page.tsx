@@ -286,7 +286,7 @@ function Builder({
           <Card title="Fields" description="Matric number and full name are always asked. Add what else your department needs.">
             <ol className="space-y-4">
               {fields.map((f, index) => (
-                <li key={f.uid} className="rounded-lg p-4 ring-1 ring-neutral-300/70">
+                <li key={f.uid} className="rounded-lg p-4 shadow-card">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium text-neutral-900">
                       {f.label || "New field"} <span className="text-neutral-600">· {TYPE_LABELS[f.field_type]}</span>

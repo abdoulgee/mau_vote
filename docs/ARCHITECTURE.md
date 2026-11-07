@@ -1508,3 +1508,27 @@ entries.
   container's npm, because the local npm drops optional `@emnapi/*` entries.
 - `npm run screens` (Playwright, skipped in normal runs) screenshots every page at phone or
   desktop width for visual review.
+
+### Restyle after a Dribbble reference (2026-11-07)
+
+The UI now follows the style of "Polling Mobile App" by Farhan Bagas
+(dribbble.com/shots/20127980). Its patterns are adopted; its artwork, photos and sample content
+are not.
+
+- **Palette** (`frontend/src/app/globals.css`):
+  - royal blue `#3D4BF5` (brand-500) for primary buttons, highlight cards, links, focus rings
+    and chart marks; white on it is 6:1, and it passes the dataviz validator;
+  - charcoal `#1C1C22` (neutral-900) for summary cards and the phone tab bar;
+  - page `#F4F4F6`, with white cards that have a soft shadow instead of a border.
+  - The earlier light blue `#B2C8ED` survives as a tint step (between brand-200 and brand-300).
+- **Type and shape.** Poppins, self-hosted by `next/font` so it stays within the CSP. Rounded
+  corners: 12px for controls, 16–24px for cards.
+- **Layout patterns.**
+  - `Greeting` ("Good morning, …" in Lagos time, with an initials avatar).
+  - `SummaryCard` (charcoal, with a round arrow link).
+  - `SectionHeader` ("Title · See all").
+  - A royal-blue feature card on the public election page.
+  - Pastel initials avatars, coloured from each name.
+- **Phone navigation.** A floating charcoal tab bar with labelled icons replaces the hamburger
+  menu. The ELCOM has 4 tabs. The admin has 4 tabs plus "More", which opens a sheet with the
+  rest. Desktop keeps a sidebar, with the active item in charcoal.

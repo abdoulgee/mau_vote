@@ -24,7 +24,7 @@ export function PublicElections() {
         <li key={e.slug}>
           <Link
             href={`/e/${e.slug}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-neutral-300/70 transition hover:ring-neutral-950 active:bg-neutral-50"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-card transition hover:-translate-y-px hover:shadow-md active:bg-neutral-50"
           >
             <span className="min-w-0">
               <span className="block font-medium text-neutral-900">{e.title}</span>

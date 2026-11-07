@@ -217,7 +217,7 @@ function ModeOption({
   return (
     <label
       className={`flex cursor-pointer gap-3 rounded-lg p-4 ring-1 ${
-        selected ? "bg-brand-100 ring-2 ring-neutral-950" : "bg-white ring-neutral-300"
+        selected ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-neutral-300"
       }`}
     >
       <input

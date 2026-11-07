@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useState,
   type ButtonHTMLAttributes,
@@ -13,10 +14,11 @@ function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "dangerOutline" | "ghost";
+type ButtonVariant = "primary" | "dark" | "secondary" | "danger" | "dangerOutline" | "ghost";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-neutral-950 text-white hover:bg-neutral-800 active:bg-neutral-700",
+  primary: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
+  dark: "bg-neutral-900 text-white hover:bg-neutral-800 active:bg-neutral-700",
   secondary: "bg-white text-neutral-950 ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50 active:bg-neutral-100",
   danger: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
   // Drastic but rare actions (cancel an election): red, without shouting.
@@ -26,7 +28,7 @@ const buttonStyles: Record<ButtonVariant, string> = {
 
 // 44px tall on phones (a comfortable touch target), 36px from the sm breakpoint.
 const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:min-h-9 sm:px-3.5 " +
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors sm:min-h-10 sm:px-4 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Button styles for links that act as buttons (navigation, downloads). */
@@ -56,14 +58,14 @@ export function Button({
 
 // text-base (16px) below sm: smaller text makes iOS Safari zoom into the field.
 const FIELD_BASE =
-  "block min-h-11 rounded-lg border-0 bg-white px-3 py-2 text-base text-neutral-950 ring-1 ring-inset ring-neutral-300 sm:min-h-9 sm:text-sm";
+  "block min-h-11 rounded-xl border-0 bg-white px-3.5 py-2 text-base text-neutral-950 ring-1 ring-inset ring-neutral-300 sm:min-h-10 sm:text-sm";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       className={cx(
         FIELD_BASE,
-        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
+        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-500 focus:outline-none",
         "disabled:bg-neutral-100 disabled:text-neutral-600",
         className,
       )}
@@ -116,9 +118,9 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cx("rounded-xl bg-white ring-1 ring-neutral-300/70", className)}>
+    <section className={cx("rounded-2xl bg-white shadow-card", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-200 px-4 py-4 sm:px-5">
+        <header className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
           <div>
             {title && <h2 className="text-base font-semibold text-neutral-950">{title}</h2>}
             {description && <p className="mt-0.5 text-sm text-neutral-600">{description}</p>}
@@ -126,7 +128,7 @@ export function Card({
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </header>
       )}
-      {children !== undefined && <div className="px-4 py-4 sm:px-5">{children}</div>}
+      {children !== undefined && <div className="px-4 py-4 sm:px-5 sm:pb-5">{children}</div>}
     </section>
   );
 }
@@ -135,11 +137,11 @@ type Tone = "green" | "gray" | "red" | "amber" | "blue";
 
 const badgeStyles: Record<Tone, string> = {
   // "green" is the positive tone (elected, open, approved): the palette's blue, solid.
-  green: "bg-brand-300 text-neutral-950 ring-brand-400",
-  gray: "bg-neutral-100 text-neutral-800 ring-neutral-300",
+  green: "bg-brand-100 text-brand-700 ring-brand-200",
+  gray: "bg-neutral-100 text-neutral-700 ring-neutral-200",
   red: "bg-red-50 text-red-800 ring-red-600/25",
   amber: "bg-amber-50 text-amber-900 ring-amber-600/25",
-  blue: "bg-brand-100 text-brand-900 ring-brand-300",
+  blue: "bg-brand-50 text-brand-700 ring-brand-100",
 };
 
 export function Badge({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) {
@@ -156,10 +158,10 @@ export function Badge({ tone = "gray", children }: { tone?: Tone; children: Reac
 }
 
 const alertStyles: Record<"info" | "warning" | "error" | "success", string> = {
-  info: "bg-brand-50 text-brand-950 ring-brand-300",
+  info: "bg-brand-50 text-brand-950 ring-brand-100",
   warning: "bg-amber-50 text-amber-950 ring-amber-300",
   error: "bg-red-50 text-red-950 ring-red-300",
-  success: "bg-brand-100 text-neutral-950 ring-brand-300",
+  success: "bg-brand-100 text-brand-950 ring-brand-200",
 };
 
 export function Alert({
@@ -173,7 +175,7 @@ export function Alert({
 }) {
   return (
     <div
-      className={cx("rounded-lg px-4 py-3 text-sm ring-1 ring-inset", alertStyles[tone])}
+      className={cx("rounded-xl px-4 py-3 text-sm ring-1 ring-inset", alertStyles[tone])}
       role={tone === "error" ? "alert" : "status"}
     >
       {title && <p className="font-semibold">{title}</p>}
@@ -221,7 +223,7 @@ export function PageHeader({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl bg-white px-4 py-4 ring-1 ring-neutral-300/70">
+    <div className="rounded-2xl bg-white px-4 py-4 shadow-card">
       <p className="text-sm text-neutral-600">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-950">{value}</p>
       {hint && <p className="mt-1 text-xs text-neutral-600">{hint}</p>}
@@ -283,7 +285,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
     <textarea
       className={cx(
         FIELD_BASE,
-        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
+        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-500 focus:outline-none",
         className,
       )}
       {...props}
@@ -296,7 +298,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
     <select
       className={cx(
         FIELD_BASE,
-        "w-full pr-8 sm:w-auto sm:max-w-full focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
+        "w-full pr-8 sm:w-auto sm:max-w-full focus:ring-2 focus:ring-inset focus:ring-brand-500 focus:outline-none",
         className,
       )}
       {...props}
@@ -304,16 +306,95 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   );
 }
 
-/** The MAU VOTE mark: a ballot tick in the palette's blue on black, and the name. */
+/** The MAU VOTE mark: a white ballot tick on royal blue, and the name. */
 export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cx("inline-flex items-center gap-2 font-bold tracking-tight text-neutral-950", className)}>
-      <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-neutral-950">
-        <svg viewBox="0 0 20 20" className="size-4 text-brand-300" fill="none" stroke="currentColor" strokeWidth="2.6">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-500">
+        <svg viewBox="0 0 20 20" className="size-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.6">
           <path d="M4.5 10.5l3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       {!compact && <span>MAU VOTE</span>}
     </span>
+  );
+}
+
+function partOfDay(): string {
+  // Students and committees are in Nigeria: greet by Lagos time, not the device's.
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Lagos" }).format(new Date()));
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+function initialsOf(name: string): string {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/);
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
+/** Page opener: "Good morning, <name>" with an initials avatar. */
+export function Greeting({ name, subtitle }: { name: string; subtitle?: ReactNode }) {
+  return (
+    <div className="mb-5 flex items-center justify-between gap-4 sm:mb-6">
+      <div className="min-w-0">
+        <p className="text-lg text-neutral-700 sm:text-xl">{partOfDay()},</p>
+        <h1 className="truncate text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{name}</h1>
+        {subtitle && <p className="mt-1 text-sm text-neutral-600">{subtitle}</p>}
+      </div>
+      <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+        {initialsOf(name)}
+      </span>
+    </div>
+  );
+}
+
+/** Charcoal headline card with a round arrow link, for the one thing that matters now. */
+export function SummaryCard({
+  title,
+  subtitle,
+  href,
+  linkLabel,
+  children,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  href?: string;
+  linkLabel?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="rounded-3xl bg-neutral-900 p-5 text-white sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {subtitle && <div className="mt-1 text-sm text-neutral-400">{subtitle}</div>}
+        </div>
+        {href && (
+          <Link
+            href={href}
+            aria-label={linkLabel ?? "Open"}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+              <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        )}
+      </div>
+      {children && <div className="mt-5">{children}</div>}
+    </section>
+  );
+}
+
+/** Section title with an optional "See all" style link on the right. */
+export function SectionHeader({ title, href, linkLabel = "See all" }: { title: ReactNode; href?: string; linkLabel?: string }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-lg font-semibold text-neutral-950">{title}</h2>
+      {href && (
+        <Link href={href} className="text-sm font-medium text-brand-500 hover:underline">
+          {linkLabel}
+        </Link>
+      )}
+    </div>
   );
 }

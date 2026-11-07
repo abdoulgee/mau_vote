@@ -40,7 +40,7 @@ export function StatusCheck() {
         ← Election page
       </Link>
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">Check your registration</h1>
-      <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl bg-white p-5 ring-1 ring-neutral-300/70" noValidate>
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-card" noValidate>
         {lookup.isError && <Alert tone="error">{errorMessage(lookup.error)}</Alert>}
         {result && message && (
           <Alert tone={message.tone} title={`${message.title} — ${result.full_name}`}>

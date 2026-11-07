@@ -57,11 +57,7 @@ test("screens", async ({ page, browser }) => {
   await signIn(elcomPage, elcom.username, elcom.password);
   await expect(elcomPage).toHaveURL(/\/elcom$/);
   await shot(elcomPage, "elcom-overview");
-  if (WIDTH < 768) {
-    await elcomPage.getByRole("button", { name: "Toggle navigation" }).click();
-    await shot(elcomPage, "elcom-menu-open");
-    await elcomPage.getByRole("button", { name: "Toggle navigation" }).click();
-  }
+
   for (const [path, name] of [
     ["/elcom/elections", "elcom-elections"],
     [`/elcom/elections/${electionId}`, "elcom-election-overview"],
@@ -99,6 +95,11 @@ test("screens", async ({ page, browser }) => {
   await signIn(adminPage, admin.username, admin.password);
   await expect(adminPage).toHaveURL(/\/admin$/);
   await shot(adminPage, "admin-dashboard");
+  if (WIDTH < 768) {
+    await adminPage.getByRole("button", { name: "More" }).click();
+    await shot(adminPage, "admin-more-sheet");
+    await adminPage.getByRole("button", { name: "More" }).click();
+  }
   for (const [path, name] of [
     ["/admin/departments", "admin-departments"],
     ["/admin/elections", "admin-elections"],

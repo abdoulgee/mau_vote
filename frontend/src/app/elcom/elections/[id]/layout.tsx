@@ -67,7 +67,7 @@ export default function ElectionLayout({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "-mb-px flex min-h-11 shrink-0 items-center border-b-2 border-neutral-950 px-3 text-sm font-semibold text-neutral-950"
+                    ? "-mb-px flex min-h-11 shrink-0 items-center border-b-2 border-brand-500 px-3 text-sm font-semibold text-neutral-950"
                     : "flex min-h-11 shrink-0 items-center px-3 text-sm text-neutral-600 hover:text-neutral-950"
                 }
               >

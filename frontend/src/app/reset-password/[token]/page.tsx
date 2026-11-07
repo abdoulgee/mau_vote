@@ -19,7 +19,7 @@ export default function ResetPasswordPage() {
           This link works once. Choose a password only your committee knows, and change it when
           committee members hand over.
         </p>
-        <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-neutral-300/70">
+        <div className="mt-8 rounded-2xl bg-white p-6 shadow-card">
           <Suspense>
             <SetPasswordForm />
           </Suspense>

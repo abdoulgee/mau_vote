@@ -144,7 +144,7 @@ export function VotingBooth() {
                     .map((c) => c.ballot_name || c.full_name)
                     .join(", ");
             return (
-              <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-neutral-300/70">
+              <li key={p.id} className="flex items-start justify-between gap-3 rounded-2xl bg-white p-4 shadow-card">
                 <div>
                   <p className="text-sm text-neutral-600">{p.title}</p>
                   <p className="font-medium text-neutral-900">{names}</p>
@@ -264,8 +264,8 @@ function ChoiceButton({ selected, onClick, children }: { selected: boolean; onCl
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`w-full rounded-lg px-4 py-3 text-left font-medium ring-1 ${
-        selected ? "bg-brand-100 text-neutral-950 ring-2 ring-neutral-950" : "bg-white text-neutral-900 ring-neutral-300 hover:ring-neutral-400 active:bg-neutral-50"
+      className={`w-full rounded-2xl px-4 py-3.5 text-left font-medium ring-1 ${
+        selected ? "bg-brand-50 text-neutral-950 ring-2 ring-brand-500" : "bg-white text-neutral-900 ring-neutral-200 hover:ring-neutral-400 active:bg-neutral-50"
       }`}
     >
       {children}
@@ -296,22 +296,22 @@ function CandidateRow({
       </span>
     </span>
   );
-  if (isStatic) return <div className="rounded-xl bg-white p-3 ring-1 ring-neutral-300/70">{content}</div>;
+  if (isStatic) return <div className="rounded-2xl bg-white p-3 shadow-card">{content}</div>;
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-lg p-3 text-left ring-1 ${
-        selected ? "bg-brand-100 ring-2 ring-neutral-950" : "bg-white ring-neutral-300 hover:ring-neutral-400 active:bg-neutral-50"
+      className={`flex w-full items-center justify-between rounded-2xl p-3 text-left ring-1 ${
+        selected ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-neutral-300 hover:ring-neutral-400 active:bg-neutral-50"
       }`}
     >
       {content}
       <span
         aria-hidden
         className={`ml-3 flex size-6 shrink-0 items-center justify-center rounded-full text-sm ${
-          selected ? "bg-neutral-950 text-white" : "ring-1 ring-neutral-400"
+          selected ? "bg-brand-500 text-white" : "ring-1 ring-neutral-300"
         }`}
       >
         {selected ? "✓" : ""}
@@ -355,7 +355,7 @@ function CheckIn({ slug, info, onBallot }: { slug: string; info: VotingInfoOut; 
         </p>
       </div>
       {checkIn.isError && <Alert tone="error">{errorMessage(checkIn.error)}</Alert>}
-      <div className="space-y-5 rounded-xl bg-white p-5 ring-1 ring-neutral-300/70">
+      <div className="space-y-5 rounded-2xl bg-white p-5 shadow-card">
         {registry ? (
           <>
             <Field label="Matric number" htmlFor="v-matric">

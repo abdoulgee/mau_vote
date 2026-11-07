@@ -40,7 +40,7 @@ export function RegisterList() {
             {list.data.matrics
               .filter((m) => m.toLowerCase().includes(q.trim().toLowerCase()))
               .map((m) => (
-                <li key={m} className="rounded bg-white px-2 py-1 ring-1 ring-neutral-300/70">
+                <li key={m} className="rounded bg-white px-2 py-1 shadow-card">
                   {m}
                 </li>
               ))}

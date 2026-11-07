@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Card, Loading, PageHeader } from "@/components/ui";
+import { Alert, Card, Greeting, Loading, SectionHeader, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type ElcomDashboardOut } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 
@@ -20,79 +20,71 @@ export default function ElcomOverviewPage() {
 
   return (
     <>
-      <PageHeader
-        title={`${department.management_name} — ELCOM Portal`}
-        description={`${department.name} (${department.code})`}
-      />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Department">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <dt className="text-neutral-600">Department</dt>
-            <dd className="text-neutral-900">{department.name}</dd>
-            <dt className="text-neutral-600">Code</dt>
-            <dd className="font-semibold text-neutral-900">{department.code}</dd>
-            <dt className="text-neutral-600">Management (ELCOM)</dt>
-            <dd className="text-neutral-900">{department.management_name}</dd>
-            <dt className="text-neutral-600">Accepted matric numbers</dt>
-            <dd className="text-neutral-900">
-              Must start with <span className="font-mono">{department.code}/</span>, e.g.{" "}
-              <span className="font-mono">{department.code}/23U/2032</span>
-            </dd>
-          </dl>
-        </Card>
-        <Card
-          title="Current election"
-          actions={
-            <Link href="/elcom/elections" className="text-sm font-medium text-brand-700 hover:underline">
-              All elections
-            </Link>
-          }
+      <Greeting name={`${department.management_name} ELCOM`} subtitle={`${department.name} (${department.code})`} />
+
+      {current ? (
+        <SummaryCard
+          title={current.title}
+          subtitle={<VotingWindow opensAt={current.opens_at} closesAt={current.closes_at} />}
+          href={`/elcom/elections/${current.id}`}
+          linkLabel={`Open ${current.title}`}
         >
-          {current ? (
-            <div className="space-y-2 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/elcom/elections/${current.id}`} className="text-base font-semibold hover:underline">
-                  {current.title}
-                </Link>
-                <StatusBadge status={current.status} />
-              </div>
-              <p className="text-neutral-600">
-                <VotingWindow opensAt={current.opens_at} closesAt={current.closes_at} />
-              </p>
-              <dl className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
-                <MiniStat label="Positions" value={current.positions_count} />
-                <MiniStat label="Candidates" value={current.candidates_count} />
-                <MiniStat label={current.voting_mode === "OPEN" ? "Voted" : "Eligible voters"} value={current.voters_count} />
-                <MiniStat label="Votes" value={current.votes_count} />
-              </dl>
-            </div>
-          ) : (
+          <div className="mb-4">
+            <StatusBadge status={current.status} />
+          </div>
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <DarkStat label="Positions" value={current.positions_count} />
+            <DarkStat label="Candidates" value={current.candidates_count} />
+            <DarkStat label={current.voting_mode === "OPEN" ? "Voted" : "Voters"} value={current.voters_count} />
+            <DarkStat label="Votes" value={current.votes_count} />
+          </dl>
+        </SummaryCard>
+      ) : (
+        <SummaryCard title="No election yet" subtitle="Create your department's first election." href="/elcom/elections" linkLabel="Elections" />
+      )}
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section>
+          <SectionHeader title="Department" />
+          <Card>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              <dt className="text-neutral-600">Department</dt>
+              <dd className="text-neutral-900">{department.name}</dd>
+              <dt className="text-neutral-600">Code</dt>
+              <dd className="font-semibold text-neutral-900">{department.code}</dd>
+              <dt className="text-neutral-600">Management (ELCOM)</dt>
+              <dd className="text-neutral-900">{department.management_name}</dd>
+              <dt className="text-neutral-600">Accepted matric numbers</dt>
+              <dd className="text-neutral-900">
+                Must start with <span className="font-mono">{department.code}/</span>, e.g.{" "}
+                <span className="font-mono">{department.code}/23U/2032</span>
+              </dd>
+            </dl>
+          </Card>
+        </section>
+        <section>
+          <SectionHeader title="This account" />
+          <Card>
             <p className="text-sm text-neutral-600">
-              No elections yet.{" "}
-              <Link href="/elcom/elections" className="font-medium text-brand-700 hover:underline">
-                Create your first election
-              </Link>
-              .
+              Signed in as <strong className="font-mono text-neutral-900">{account.username}</strong>. Last sign-in{" "}
+              {formatRelative(account.last_login_at)}. This login is shared by your committee: change the password whenever committee
+              members hand over.
             </p>
-          )}
-        </Card>
-        <Card title="This account">
-          <p className="text-sm text-neutral-600">
-            Signed in as <strong className="font-mono text-neutral-900">{account.username}</strong>. Last
-            sign-in {formatRelative(account.last_login_at)}. This login is shared by your committee: change
-            the password whenever committee members hand over.
-          </p>
-        </Card>
+            <Link href="/elcom/elections" className="mt-3 inline-block text-sm font-medium text-brand-500 hover:underline">
+              Manage elections
+            </Link>
+          </Card>
+        </section>
       </div>
     </>
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: number | string }) {
+function DarkStat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div>
-      <dt className="text-xs text-neutral-600">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums text-neutral-900">{value}</dd>
+    <div className="rounded-2xl bg-white/[0.06] px-3 py-2.5">
+      <dt className="truncate text-[0.7rem] text-neutral-400">{label}</dt>
+      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

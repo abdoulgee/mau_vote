@@ -1,45 +1,49 @@
 @import "tailwindcss";
 
 /*
- * MAU VOTE palette: #000000, #B2C8ED, #E4E4E4, #C8C8C8.
+ * MAU VOTE design tokens. Style after "Polling Mobile App" by Farhan Bagas
+ * (dribbble.com/shots/20127980): royal blue highlights, charcoal summary
+ * cards and tab bar, white cards on a very light grey page, generous radii.
  *
- * brand   One hue scale built around #B2C8ED (brand-300). Light steps tint
- *         selected and highlighted surfaces (black text on them); dark steps
- *         carry links and focus rings, which need contrast on white.
- *         brand-500 is the chart colour: #B2C8ED itself is 1.7:1 on white,
- *         too faint for bars (checked with the dataviz palette validator).
- * neutral Pure greys anchored on #E4E4E4 (neutral-200, the page) and
- *         #C8C8C8 (neutral-300, borders), down to #000000 (neutral-950).
- *         Secondary text uses neutral-600 so it stays above 4.5:1 on the page.
+ * brand   Royal blue #3D4BF5 (brand-500): primary buttons, highlight cards,
+ *         links, focus rings and chart marks (passes the dataviz validator;
+ *         white on it is 6:1). Light steps tint selected surfaces; brand-300
+ *         (#9FA6F9) is the accent on charcoal (7.5:1).
+ * neutral Cool greys: page #F4F4F6 (neutral-100), charcoal #1C1C22
+ *         (neutral-900) for dark cards and the tab bar. Secondary text is
+ *         neutral-600 (5.8:1 on the page).
  */
 @theme {
-  --color-brand-50: #f2f6fc;
-  --color-brand-100: #e2eaf9;
-  --color-brand-200: #cddbf4;
-  --color-brand-300: #b2c8ed;
-  --color-brand-400: #86a7df;
-  --color-brand-500: #5c86cc;
-  --color-brand-600: #3d67ae;
-  --color-brand-700: #2e508a;
-  --color-brand-800: #213c69;
-  --color-brand-900: #162a4b;
-  --color-brand-950: #0d1a30;
+  --color-brand-50: #f0f2fe;
+  --color-brand-100: #e2e4fd;
+  --color-brand-200: #c5cafb;
+  --color-brand-300: #9fa6f9;
+  --color-brand-400: #6f79f6;
+  --color-brand-500: #3d4bf5;
+  --color-brand-600: #1d2ced;
+  --color-brand-700: #1f2cc1;
+  --color-brand-800: #1c2592;
+  --color-brand-900: #161c6a;
+  --color-brand-950: #0e1244;
 
-  --color-neutral-50: #f7f7f7;
-  --color-neutral-100: #efefef;
-  --color-neutral-200: #e4e4e4;
-  --color-neutral-300: #c8c8c8;
-  --color-neutral-400: #a3a3a3;
-  --color-neutral-500: #737373;
-  --color-neutral-600: #525252;
-  --color-neutral-700: #404040;
-  --color-neutral-800: #262626;
-  --color-neutral-900: #171717;
-  --color-neutral-950: #000000;
+  --color-neutral-50: #fafafb;
+  --color-neutral-100: #f4f4f6;
+  --color-neutral-200: #e8e8ec;
+  --color-neutral-300: #d6d6dc;
+  --color-neutral-400: #a6a6af;
+  --color-neutral-500: #85858f;
+  --color-neutral-600: #5e5e68;
+  --color-neutral-700: #45454d;
+  --color-neutral-800: #2b2b31;
+  --color-neutral-900: #1c1c22;
+  --color-neutral-950: #121216;
+
+  /* Cards float on the page with a soft shadow instead of a border. */
+  --shadow-card: 0 1px 2px rgb(18 18 22 / 0.04), 0 6px 20px rgb(18 18 22 / 0.05);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-poppins);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -49,13 +53,13 @@
 }
 
 body {
-  background: var(--color-neutral-200);
+  background: var(--color-neutral-100);
   color: var(--color-neutral-950);
 }
 
 /* Keyboard focus is always visible, in the brand's dark blue. */
 :focus-visible {
-  outline-color: var(--color-brand-600);
+  outline-color: var(--color-brand-500);
 }
 
 /*
@@ -125,7 +129,7 @@ body {
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(18 18 22 / 0.55);
 }
 
 @media print {

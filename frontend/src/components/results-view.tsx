@@ -46,7 +46,7 @@ function PositionResult({ position }: { position: ResultPosition }) {
   const max = Math.max(1, ...rows.map((r) => r.votes));
 
   return (
-    <section className="break-inside-avoid rounded-xl bg-white p-4 ring-1 ring-neutral-300/70 sm:p-5">
+    <section className="break-inside-avoid rounded-2xl bg-white p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-semibold text-neutral-900">{position.title}</h3>
         <p className="text-sm text-neutral-600">
@@ -120,18 +120,18 @@ export function ResultsView({ result }: { result: ResultOut }) {
         )}
       </header>
       <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-neutral-300/70 sm:p-4">
+        <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
           <dt className="text-xs text-neutral-600 sm:text-sm">Ballots cast</dt>
           <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.total_ballots}</dd>
         </div>
         {result.eligible !== null && (
-          <div className="rounded-xl bg-white p-3 ring-1 ring-neutral-300/70 sm:p-4">
+          <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
             <dt className="text-xs text-neutral-600 sm:text-sm">Eligible voters</dt>
             <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.eligible}</dd>
           </div>
         )}
         {result.turnout_percent !== null && (
-          <div className="rounded-xl bg-white p-3 ring-1 ring-neutral-300/70 sm:p-4">
+          <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
             <dt className="text-xs text-neutral-600 sm:text-sm">Turnout</dt>
             <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.turnout_percent}%</dd>
           </div>
@@ -145,7 +145,7 @@ export function ResultsView({ result }: { result: ResultOut }) {
       {result.positions.map((p) => (
         <PositionResult key={p.id} position={p} />
       ))}
-      <details className="rounded-xl bg-white p-4 text-sm ring-1 ring-neutral-300/70 print:hidden">
+      <details className="rounded-2xl bg-white p-4 text-sm shadow-card print:hidden">
         <summary className="cursor-pointer font-medium text-neutral-900">Integrity fingerprints</summary>
         <p className="mt-2 text-neutral-600">
           These hashes identify exactly this set of ballots and this result. If anyone altered a ballot or a number after publication, the

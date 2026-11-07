@@ -6,10 +6,12 @@ import Link from "next/link";
 import { AuditTable } from "@/components/audit-table";
 import { AccountBadge } from "@/components/account-badge";
 import { StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Card, Loading, PageHeader, Stat } from "@/components/ui";
+import { Alert, Card, Greeting, Loading, Stat, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type AdminDashboardOut, type DepartmentOut, type Page } from "@/lib/api";
+import { useMe } from "@/lib/auth";
 
 export default function AdminDashboardPage() {
+  const me = useMe();
   const dashboard = useQuery({
     queryKey: ["admin", "dashboard"],
     queryFn: () => api<AdminDashboardOut>("/admin/dashboard"),
@@ -25,44 +27,42 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Departments and account health across the university." />
+      <Greeting name={me.data?.username ?? "Administrator"} subtitle="System Administration" />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <SummaryCard
+        title={`${d.elections_in_progress.length} ${d.elections_in_progress.length === 1 ? "election" : "elections"} in progress`}
+        subtitle={`${d.elections_total} in total · scheduled, open or awaiting results`}
+        href="/admin/elections"
+        linkLabel="All elections"
+      >
+        {d.elections_in_progress.length > 0 && (
+          <ul className="space-y-2">
+            {d.elections_in_progress.map((e) => (
+              <li key={e.id}>
+                <Link
+                  href={`/admin/elections/${e.id}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/[0.06] px-3.5 py-3 hover:bg-white/10"
+                >
+                  <span className="min-w-0">
+                    <span className="font-semibold">{e.department_code}</span> <span className="text-neutral-300">— {e.title}</span>
+                    <span className="block text-xs text-neutral-400">
+                      <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
+                    </span>
+                  </span>
+                  <StatusBadge status={e.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SummaryCard>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Departments" value={d.departments_total} hint={`${d.departments_active} active`} />
         <Stat label="Awaiting password setup" value={d.accounts_pending_setup} />
         <Stat label="Disabled accounts" value={d.accounts_disabled} />
         <Stat label="Locked accounts" value={d.accounts_locked} hint="Unlock automatically" />
       </div>
-
-      <Card
-        className="mt-6"
-        title="Elections in progress"
-        description={`${d.elections_total} elections in total`}
-        actions={
-          <Link href="/admin/elections" className="text-sm font-medium text-brand-700 hover:underline">
-            All elections
-          </Link>
-        }
-      >
-        {d.elections_in_progress.length === 0 ? (
-          <p className="text-sm text-neutral-600">No election is scheduled, open or awaiting results.</p>
-        ) : (
-          <ul className="divide-y divide-neutral-100">
-            {d.elections_in_progress.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <Link href={`/admin/elections/${e.id}`} className="min-w-0 hover:underline">
-                  <span className="font-semibold text-neutral-900">{e.department_code}</span>{" "}
-                  <span className="text-neutral-700">— {e.title}</span>
-                  <span className="block text-xs text-neutral-600">
-                    <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
-                  </span>
-                </Link>
-                <StatusBadge status={e.status} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card
