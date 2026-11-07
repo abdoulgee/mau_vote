@@ -162,7 +162,7 @@ refused.
 | `lacks the extensions citext, pg_trgm` | That PostgreSQL has no contrib package (e.g. Fedora's system PostgreSQL on 5432). Use the container on 5433 (the default) or install `postgresql-contrib` |
 | `npm ci` reports "5 high severity vulnerabilities" | They are in ESLint's dev tooling, not the app (`npm audit --omit=dev` shows 0). Do not run `npm audit fix --force` |
 | `address already in use` | Another copy is running; stop it, or `python3 run.py --backend --port 8001` and start the web app with `API_INTERNAL_URL=http://localhost:8001 npm run dev` |
-| "Security check failed" / "Cross-site request refused" | Use exactly `http://localhost:3000` (or change `MV_APP_ORIGIN` in `backend/.env`) |
+| "Security check failed" / "Cross-site request refused" | Open the site at `http://localhost:3000`, or from a phone on the same Wi-Fi at the address `run.py` prints (`http://<this computer's IP>:3000`); in development the API accepts both. Restart `run.py` if your Wi-Fi address changed. Any other address needs `MV_EXTRA_ORIGINS` in `backend/.env` |
 | Sent back to login immediately | `MV_COOKIE_SECURE` must be `false` for plain http (the default in `.env.example`) |
 | Pages are slow to open | `python3 run.py` is development mode: each page compiles the first time you open it. Use `python3 run.py --fast` |
 | Election stays *Scheduled* / results never appear | The worker is not running (`python3 run.py` starts it) |

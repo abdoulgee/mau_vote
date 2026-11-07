@@ -1,13 +1,25 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 // In production Nginx routes /api/* straight to the FastAPI service, so the
 // browser only ever talks to one origin. In development this rewrite gives the
 // same single-origin setup (cookies are SameSite=Strict).
 const apiOrigin = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 
+// Development only: let a phone on the same Wi-Fi open the dev server through
+// this machine's LAN address (http://<this-ip>:3000). Only this machine's own
+// IPv4 addresses are listed, not whole networks. The API accepts the same
+// origins in development (MV_ENV=development, app/core/config.py).
+const ownAddresses = Object.values(networkInterfaces())
+  .flat()
+  .filter((a) => a && a.family === "IPv4" && !a.internal)
+  .map((a) => a!.address);
+
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  allowedDevOrigins: ownAddresses,
+
   // The floating Next.js "N" badge (development only) sat on top of the phone
   // tab bar. Build and runtime errors are still shown.
   devIndicators: false,

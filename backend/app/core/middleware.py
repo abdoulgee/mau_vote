@@ -60,7 +60,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         if request.method not in _UNSAFE_METHODS:
             return None
         origin = request.headers.get("origin")
-        if origin is None or origin == get_settings().app_origin.rstrip("/"):
+        if origin is None or origin in get_settings().allowed_origins:
             return None
         return JSONResponse(
             {

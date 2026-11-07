@@ -59,6 +59,19 @@ def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
 
+def _lan_address() -> str | None:
+    """This machine's address on the local network (no packet is sent)."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 9))
+            address = probe.getsockname()[0]
+    except OSError:
+        return None
+    return None if address.startswith("127.") else address
+
+
 def main() -> None:
     sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]
     backend_only = "--backend" in sys.argv
@@ -100,6 +113,9 @@ def main() -> None:
             threading.Thread(target=pump, args=(web.stdout,), daemon=True).start()
             processes.append(web)
             print("Web app:  http://localhost:3000")
+            lan = _lan_address()
+            if lan:
+                print(f"On a phone on the same Wi-Fi:  http://{lan}:3000")
 
     # Ctrl+C reaches every process in the terminal's group; SIGTERM (from a
     # process manager or `kill`) reaches only us, so forward it.

@@ -1,9 +1,13 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.core import config
+from app.core.config import Settings
 from app.modules.audit.models import AuditLog
 from app.modules.users.models import User, UserSession
 from tests.conftest import ADMIN_PASSWORD, login
@@ -91,6 +95,50 @@ def test_cross_origin_post_is_rejected(client: TestClient, admin_user: User) -> 
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "BAD_ORIGIN"
+
+
+def _settings(**overrides: object) -> Settings:
+    base: dict[str, object] = {
+        "database_url": "postgresql+psycopg://x/y",
+        "csrf_secret": "x" * 40,
+        "app_origin": "http://localhost:3000",
+    }
+    return Settings(**{**base, **overrides})  # type: ignore[arg-type]
+
+
+def test_development_also_accepts_this_machines_lan_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A phone on the same Wi-Fi opens http://<laptop IP>:3000 instead of localhost.
+    monkeypatch.setattr(config, "_own_ipv4_addresses", lambda: {"192.168.1.20"})
+    dev = _settings(env="development", extra_origins="https://alias.example, https://two.example/")
+    assert dev.allowed_origins == {
+        "http://localhost:3000",
+        "http://192.168.1.20:3000",
+        "https://alias.example",
+        "https://two.example",
+    }
+    # Other hosts on the network, or other ports, are still refused.
+    assert "http://192.168.1.21:3000" not in dev.allowed_origins
+    assert "http://192.168.1.20:8080" not in dev.allowed_origins
+
+
+def test_lan_address_is_never_added_outside_development(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "_own_ipv4_addresses", lambda: {"192.168.1.20"})
+    assert _settings(env="test").allowed_origins == {"http://localhost:3000"}
+
+
+def test_production_requires_https_extra_origins() -> None:
+    with pytest.raises(ValidationError, match="MV_EXTRA_ORIGINS"):
+        _settings(
+            env="production",
+            app_origin="https://vote.example",
+            extra_origins="http://insecure.example",
+            redis_url="redis://r",
+            cookie_secure=True,
+            voting_code_pepper="p" * 40,
+            data_encryption_key="k" * 40,
+        )
 
 
 def test_logout_revokes_session(admin_client: TestClient) -> None:

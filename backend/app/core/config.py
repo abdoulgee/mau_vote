@@ -1,6 +1,9 @@
+import contextlib
+import socket
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,6 +31,9 @@ class Settings(BaseSettings):
     # The public origin the browser uses (scheme + host [+ port]). Used for the
     # Origin check on state-changing requests and to build password setup links.
     app_origin: str = "http://localhost:3000"
+    # Further origins allowed by the Origin check, comma-separated (for example
+    # a second domain for the same site). Must be https:// in production.
+    extra_origins: str = ""
 
     csrf_secret: str = Field(min_length=32)
     # Key for HMAC-ing voting codes. Required in production; development falls
@@ -91,11 +97,33 @@ class Settings(BaseSettings):
                 problems.append("MV_DATA_ENCRYPTION_KEY is required")
             if self.rate_limit_multiplier != 1.0:
                 problems.append("MV_RATE_LIMIT_MULTIPLIER must be 1 in production")
+            if any(not o.startswith("https://") for o in self._extra_origin_list()):
+                problems.append("MV_EXTRA_ORIGINS must all be https://")
             if self.argon2_memory_kib < 65536:
                 problems.append("MV_ARGON2_MEMORY_KIB must be at least 65536")
             if problems:
                 raise ValueError("; ".join(problems))
         return self
+
+    def _extra_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.extra_origins.split(",") if o.strip()]
+
+    @property
+    def allowed_origins(self) -> frozenset[str]:
+        """Origins accepted on state-changing requests.
+
+        In development this also includes the app origin with this machine's
+        LAN address instead of localhost, so a phone on the same Wi-Fi can be
+        used for testing (e.g. http://192.168.1.20:3000). Only this machine's
+        own address is added, never other hosts, and never in production.
+        """
+        origins = {self.app_origin.rstrip("/"), *self._extra_origin_list()}
+        if self.env == "development":
+            parts = urlsplit(self.app_origin)
+            port = f":{parts.port}" if parts.port else ""
+            for address in _own_ipv4_addresses():
+                origins.add(f"{parts.scheme}://{address}{port}")
+        return frozenset(origins)
 
     @property
     def is_production(self) -> bool:
@@ -104,6 +132,18 @@ class Settings(BaseSettings):
     @property
     def admin_totp_required(self) -> bool:
         return self.is_production if self.require_admin_totp is None else self.require_admin_totp
+
+
+def _own_ipv4_addresses() -> set[str]:
+    """This machine's LAN IPv4 address(es): the one used for outbound traffic,
+    plus whatever the host name resolves to. No packet is sent."""
+    addresses: set[str] = set()
+    with contextlib.suppress(OSError), socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.connect(("192.0.2.1", 9))  # TEST-NET address: connect() only picks a route
+        addresses.add(probe.getsockname()[0])
+    with contextlib.suppress(OSError):
+        addresses.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    return {a for a in addresses if not a.startswith("127.")}
 
 
 @lru_cache
