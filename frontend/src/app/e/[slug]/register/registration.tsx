@@ -10,6 +10,7 @@ import { Turnstile } from "@/components/turnstile";
 import { Alert, Button, Loading, buttonClass } from "@/components/ui";
 import { api, ApiError, errorMessage, type PublicFormOut, type RegistrationOut } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { copyText } from "@/lib/clipboard";
 
 export function Registration() {
   const { slug } = useParams<{ slug: string }>();
@@ -130,10 +131,7 @@ function Success({ slug, result }: { slug: string; result: RegistrationOut }) {
         <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:justify-center">
           <Button
             variant="secondary"
-            onClick={async () => {
-              await navigator.clipboard.writeText(result.voting_code);
-              setCopied(true);
-            }}
+            onClick={async () => setCopied(await copyText(result.voting_code))}
           >
             {copied ? "Copied" : "Copy"}
           </Button>

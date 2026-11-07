@@ -5,9 +5,10 @@ import Link from "next/link";
 
 import { StatusBadge, VotingWindow } from "@/components/elections";
 import { DepartmentMark } from "@/components/illustrations";
-import { Alert, Card, Greeting, Loading, QuickAction, SectionHeader, SummaryCard } from "@/components/ui";
+import { Alert, Card, Greeting, QuickAction, SectionHeader, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type ElcomDashboardOut } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
+import { DashboardSkeleton } from "@/components/skeletons";
 
 export default function ElcomOverviewPage() {
   const dashboard = useQuery({
@@ -15,7 +16,7 @@ export default function ElcomOverviewPage() {
     queryFn: () => api<ElcomDashboardOut>("/elcom/dashboard"),
   });
 
-  if (dashboard.isPending) return <Loading />;
+  if (dashboard.isPending) return <DashboardSkeleton />;
   if (dashboard.isError) return <Alert tone="error">{errorMessage(dashboard.error)}</Alert>;
   const { department, account, current_election: current } = dashboard.data;
 

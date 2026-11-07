@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { BallotView, StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Loading, Wordmark, buttonClass } from "@/components/ui";
+import { Alert, Wordmark, buttonClass } from "@/components/ui";
 import { api, ApiError, type PublicElectionDetail, type PublicFormOut } from "@/lib/api";
+import { PublicElectionSkeleton } from "@/components/skeletons";
 
 const STATUS_MESSAGE: Record<string, string> = {
   SCHEDULED: "Voting has not started yet.",
@@ -26,7 +27,7 @@ export function PublicElection() {
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   });
 
-  if (election.isPending) return <Loading />;
+  if (election.isPending) return <PublicElectionSkeleton />;
   if (election.isError) {
     return (
       <Alert tone="error" title="Election not found">

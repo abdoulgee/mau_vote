@@ -12,21 +12,16 @@ import { api, type ElectionDetail, type ReadinessOut } from "@/lib/api";
 import { useElection } from "@/lib/elections";
 import { formatDateTime, MODE_LABELS } from "@/lib/format";
 
-const STATUS_HELP: Record<string, string> = {
-  DRAFT: "Set up the ballot and settings, then schedule the election.",
-  SCHEDULED: "The ballot is locked. Voting opens automatically at the scheduled time.",
-  OPEN: "Voting is in progress. Results stay hidden until voting closes.",
-  CLOSED: "Voting has ended. Results are being counted.",
-  RESULTS_PENDING: "Results are counted. Review and verify them, then publish.",
-  RESULTS_VERIFIED: "Results are verified and ready to publish.",
-  PUBLISHED: "Results are published. Archive the election when it no longer needs attention.",
-  ARCHIVED: "This election is archived (read-only history).",
-  CANCELLED: "This election was cancelled. Its record is kept for history.",
-};
 
 export default function ElectionOverviewPage() {
   const { id } = useParams<{ id: string }>();
   const election = useElection("elcom", id);
+  // Same query as the setup steps below (shared cache, one request).
+  const readiness = useQuery({
+    queryKey: ["elcom", "readiness", id, election.data?.version],
+    queryFn: () => api<ReadinessOut>(`/elcom/elections/${id}/readiness`),
+    enabled: election.data?.status === "DRAFT",
+  });
   if (!election.data) return <Loading />;
   const e = election.data;
 
@@ -34,8 +29,8 @@ export default function ElectionOverviewPage() {
     <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
       <div className="space-y-6">
         {e.status === "DRAFT" && <Readiness election={e} />}
-        <Card title="Status" description={STATUS_HELP[e.status]}>
-          <LifecycleActions election={e} area="elcom" />
+        <Card title="What you can do now">
+          <LifecycleActions election={e} area="elcom" notReady={e.status === "DRAFT" && readiness.data?.ready === false} />
           {(e.allowed_actions.includes("verify") || e.allowed_actions.includes("publish")) && (
             <Link
               href={`/elcom/elections/${e.id}/results`}

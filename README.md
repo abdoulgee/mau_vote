@@ -164,6 +164,7 @@ refused.
 | `address already in use` | Another copy is running; stop it, or `python3 run.py --backend --port 8001` and start the web app with `API_INTERNAL_URL=http://localhost:8001 npm run dev` |
 | "Security check failed" / "Cross-site request refused" | Open the site at `http://localhost:3000`, or from a phone on the same Wi-Fi at the address `run.py` prints (`http://<this computer's IP>:3000`); in development the API accepts both. Restart `run.py` if your Wi-Fi address changed. Any other address needs `MV_EXTRA_ORIGINS` in `backend/.env` |
 | Sent back to login immediately | `MV_COOKIE_SECURE` must be `false` for plain http (the default in `.env.example`) |
+| Tapping a link seems to do nothing | In development mode the first visit to each page compiles for about a second; a skeleton now shows meanwhile. Wait for it instead of tapping again, or use `python3 run.py --fast` |
 | Pages are slow to open | `python3 run.py` is development mode: each page compiles the first time you open it. Use `python3 run.py --fast` |
 | Election stays *Scheduled* / results never appear | The worker is not running (`python3 run.py` starts it) |
 | "Too many attempts" while testing | Rate limits work; wait a minute, or set `MV_RATE_LIMIT_MULTIPLIER` locally |

@@ -94,14 +94,23 @@ const SPECS: Record<ActionKey, ActionSpec> = {
     title: "Delete this draft?",
     confirm: "Delete",
     tone: "danger",
-    variant: "danger",
+    variant: "dangerOutline",
     body: (e) => `“${e.title}”, its positions and candidates will be removed.`,
   },
 };
 
 const ORDER: ActionKey[] = ["schedule", "unschedule", "open", "extend", "close", "archive", "cancel", "delete"];
 
-export function LifecycleActions({ election, area }: { election: ElectionDetail; area: Area }) {
+export function LifecycleActions({
+  election,
+  area,
+  notReady = false,
+}: {
+  election: ElectionDetail;
+  area: Area;
+  /** The draft still fails readiness checks: show Schedule, but disabled. */
+  notReady?: boolean;
+}) {
   const router = useRouter();
   const refresh = useRefreshElection(area, election.id);
   const [pending, setPending] = useState<ActionKey | null>(null);
@@ -147,9 +156,18 @@ export function LifecycleActions({ election, area }: { election: ElectionDetail;
 
   return (
     <>
+      {notReady && available.includes("schedule") && (
+        <p className="mb-3 text-sm text-neutral-600">Finish the setup steps above first; then you can schedule.</p>
+      )}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {available.map((key) => (
-          <Button key={key} variant={SPECS[key].variant} onClick={() => start(key)} className="w-full sm:w-auto">
+          <Button
+            key={key}
+            variant={SPECS[key].variant}
+            onClick={() => start(key)}
+            className="w-full sm:w-auto"
+            disabled={key === "schedule" && notReady}
+          >
             {SPECS[key].label}
           </Button>
         ))}

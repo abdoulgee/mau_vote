@@ -8,7 +8,9 @@ import { ApiError, type Role } from "@/lib/api";
 import { homeFor, useLogout, useMe } from "@/lib/auth";
 
 import { Icon, type IconName } from "./icons";
-import { Alert, Button, Loading, Wordmark } from "./ui";
+import { PendingLabel } from "./pending";
+import { Alert, Button, Wordmark } from "./ui";
+import { PageSkeleton, Skeleton } from "./skeletons";
 
 /** `short` is the label under the icon in the phone tab bar. */
 export type NavItem = { href: string; label: string; icon: IconName; short?: string; exact?: boolean };
@@ -123,7 +125,7 @@ export function AppShell({
               }`}
             >
               <Icon name={item.icon} className="size-[1.15rem]" />
-              {item.label}
+              <PendingLabel>{item.label}</PendingLabel>
             </Link>
           ))}
         </nav>
@@ -209,15 +211,29 @@ function TabLink({ item, active, onClick }: { item: NavItem; active: boolean; on
       }`}
     >
       <Icon name={item.icon} />
-      {item.short ?? item.label}
+      <PendingLabel>{item.short ?? item.label}</PendingLabel>
     </Link>
   );
 }
 
+/** First load of a signed-in area: the shell's outline, then the page skeleton. */
 export function ShellLoading() {
   return (
-    <div className="mx-auto max-w-5xl px-4">
-      <Loading />
+    <div className="min-h-screen">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <Wordmark />
+        <Skeleton className="size-11 rounded-full" />
+      </div>
+      <div className="mx-auto flex max-w-7xl gap-8 px-4 pt-2">
+        <div className="hidden w-56 shrink-0 space-y-2 md:block">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-10" />
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <PageSkeleton />
+        </div>
+      </div>
     </div>
   );
 }

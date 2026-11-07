@@ -1561,3 +1561,23 @@ are not.
   The slowness was development mode, so `python3 run.py --fast` builds once and serves the
   production build. `buttonClass` moved to `components/button-class.ts` so that server
   components can use it.
+
+### Loading feedback and clearer election pages (2026-11-08)
+
+- **Taps always respond.**
+  - Route `loading.tsx` files (admin, ELCOM, election tabs, public election) show a skeleton
+    in the shape of the coming page the instant a link is tapped.
+  - `Loading` itself is now a shimmer skeleton.
+  - Navigation items and election tabs pulse while pending (`useLinkStatus`, in
+    `components/pending.tsx`).
+  - Before this, a page compiling in development mode showed nothing for about a second, and
+    users tapped again and again.
+- **Election pages explain themselves.**
+  - The tabs match the setup steps: Overview, Ballot, Voting rules, Registration (Check-in
+    form in open mode), Voters, Results.
+  - A status sentence under the title, and a one-line purpose for the current tab.
+  - "Schedule election" is disabled until the readiness checks pass, so it never produces an
+    error.
+- **Copy buttons** use `lib/clipboard.ts`. The Clipboard API exists only on https and
+  localhost, so on a phone testing over plain-http LAN the buttons used to throw; now they fall
+  back to `execCommand("copy")`, or select the text for copying by hand.

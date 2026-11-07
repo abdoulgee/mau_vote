@@ -10,6 +10,7 @@ import { Icon } from "@/components/icons";
 import { Alert, Card, Greeting, Loading, QuickAction, Stat, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type AdminDashboardOut, type DepartmentOut, type Page } from "@/lib/api";
 import { useMe } from "@/lib/auth";
+import { DashboardSkeleton } from "@/components/skeletons";
 
 export default function AdminDashboardPage() {
   const me = useMe();
@@ -22,7 +23,7 @@ export default function AdminDashboardPage() {
     queryFn: () => api<Page<DepartmentOut>>("/admin/departments", { query: { page_size: 100 } }),
   });
 
-  if (dashboard.isPending) return <Loading />;
+  if (dashboard.isPending) return <DashboardSkeleton />;
   if (dashboard.isError) return <Alert tone="error">{errorMessage(dashboard.error)}</Alert>;
   const d = dashboard.data;
 

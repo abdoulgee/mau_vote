@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import {
+  useRef,
   useState,
   type ButtonHTMLAttributes,
-  type InputHTMLAttributes,
+  type ComponentPropsWithRef,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
 
+import { copyText } from "@/lib/clipboard";
+
 import { buttonClass, type ButtonVariant } from "./button-class";
 import { Icon, type IconName } from "./icons";
 import { EmptyArt, LogoMark } from "./illustrations";
+import { LinesSkeleton } from "./skeletons";
 
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -44,7 +48,7 @@ export function Button({
 const FIELD_BASE =
   "block min-h-11 rounded-xl border-0 bg-white px-3.5 py-2 text-base text-neutral-950 ring-1 ring-inset ring-neutral-300 sm:min-h-10 sm:text-sm";
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: ComponentPropsWithRef<"input">) {
   return (
     <input
       className={cx(
@@ -177,12 +181,9 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
+/** Shimmering placeholder lines while something loads (label for screen readers). */
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return (
-    <div className="flex items-center gap-2 py-10 text-sm text-neutral-600" role="status">
-      <Spinner /> {label}
-    </div>
-  );
+  return <LinesSkeleton label={label} />;
 }
 
 export function PageHeader({
@@ -245,20 +246,23 @@ export function Pagination({
 }
 
 export function CopyField({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  const field = useRef<HTMLInputElement>(null);
   return (
     <div className="flex gap-2">
-      <Input readOnly value={value} aria-label={label} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+      <Input ref={field} readOnly value={value} aria-label={label} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
       <Button
         type="button"
         variant="secondary"
         onClick={async () => {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
+          const ok = await copyText(value);
+          // Copying can be unavailable (plain-http pages): select the text instead.
+          if (!ok) field.current?.select();
+          setState(ok ? "copied" : "manual");
+          setTimeout(() => setState("idle"), 2500);
         }}
       >
-        {copied ? "Copied" : "Copy"}
+        {state === "copied" ? "Copied" : state === "manual" ? "Select & copy" : "Copy"}
       </Button>
     </div>
   );
