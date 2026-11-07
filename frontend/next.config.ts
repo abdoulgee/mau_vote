@@ -8,6 +8,9 @@ const apiOrigin = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // The floating Next.js "N" badge (development only) sat on top of the phone
+  // tab bar. Build and runtime errors are still shown.
+  devIndicators: false,
   // No Cache Components / static shells: every page is rendered per request so
   // it can carry the per-request CSP nonce set in src/proxy.ts.
   turbopack: {

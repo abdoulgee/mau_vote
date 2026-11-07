@@ -10,31 +10,15 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 
+import { buttonClass, type ButtonVariant } from "./button-class";
+import { Icon, type IconName } from "./icons";
+import { EmptyArt, LogoMark } from "./illustrations";
+
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "primary" | "dark" | "secondary" | "danger" | "dangerOutline" | "ghost";
-
-const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
-  dark: "bg-neutral-900 text-white hover:bg-neutral-800 active:bg-neutral-700",
-  secondary: "bg-white text-neutral-950 ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50 active:bg-neutral-100",
-  danger: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
-  // Drastic but rare actions (cancel an election): red, without shouting.
-  dangerOutline: "bg-white text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-50 active:bg-red-100",
-  ghost: "text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200",
-};
-
-// 44px tall on phones (a comfortable touch target), 36px from the sm breakpoint.
-const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors sm:min-h-10 sm:px-4 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-
-/** Button styles for links that act as buttons (navigation, downloads). */
-export function buttonClass(variant: ButtonVariant = "primary", className?: string): string {
-  return cx(buttonBase, buttonStyles[variant], className);
-}
+export { buttonClass, type ButtonVariant } from "./button-class";
 
 export function Button({
   variant = "primary",
@@ -306,15 +290,11 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   );
 }
 
-/** The MAU VOTE mark: a white ballot tick on royal blue, and the name. */
+/** The MAU VOTE logo and name. */
 export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cx("inline-flex items-center gap-2 font-bold tracking-tight text-neutral-950", className)}>
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-500">
-        <svg viewBox="0 0 20 20" className="size-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.6">
-          <path d="M4.5 10.5l3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
+      <LogoMark className="size-8 shrink-0" />
       {!compact && <span>MAU VOTE</span>}
     </span>
   );
@@ -326,13 +306,8 @@ function partOfDay(): string {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-function initialsOf(name: string): string {
-  const words = name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/);
-  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
-}
-
-/** Page opener: "Good morning, <name>" with an initials avatar. */
-export function Greeting({ name, subtitle }: { name: string; subtitle?: ReactNode }) {
+/** Page opener: "Good morning, <name>", with a badge (department mark, avatar…) on the right. */
+export function Greeting({ name, subtitle, badge }: { name: string; subtitle?: ReactNode; badge?: ReactNode }) {
   return (
     <div className="mb-5 flex items-center justify-between gap-4 sm:mb-6">
       <div className="min-w-0">
@@ -340,9 +315,7 @@ export function Greeting({ name, subtitle }: { name: string; subtitle?: ReactNod
         <h1 className="truncate text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{name}</h1>
         {subtitle && <p className="mt-1 text-sm text-neutral-600">{subtitle}</p>}
       </div>
-      <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-        {initialsOf(name)}
-      </span>
+      {badge}
     </div>
   );
 }
@@ -396,5 +369,32 @@ export function SectionHeader({ title, href, linkLabel = "See all" }: { title: R
         </Link>
       )}
     </div>
+  );
+}
+
+/** Friendly empty list: a small illustration, what is missing, and what to do. */
+export function EmptyState({ title, text, children }: { title: string; text?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-4 py-8 text-center">
+      <EmptyArt className="h-24" />
+      <p className="mt-2 font-medium text-neutral-900">{title}</p>
+      {text && <p className="mt-1 max-w-sm text-sm text-neutral-600">{text}</p>}
+      {children && <div className="mt-4">{children}</div>}
+    </div>
+  );
+}
+
+/** A large icon tile for a common task (dashboards). */
+export function QuickAction({ href, icon, label }: { href: string; icon: IconName; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-1 py-3 text-xs font-medium text-neutral-800 shadow-card transition hover:-translate-y-px active:bg-neutral-50 sm:text-sm"
+    >
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-500">
+        <Icon name={icon} />
+      </span>
+      {label}
+    </Link>
   );
 }

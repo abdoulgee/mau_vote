@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Button, Card, Field, Input, Loading, PageHeader } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, PageHeader } from "@/components/ui";
 import { api, errorMessage, type ElectionDetail, type ElectionSummary, type Page } from "@/lib/api";
 
 export default function ElcomElectionsPage() {
@@ -30,7 +30,7 @@ export default function ElcomElectionsPage() {
         ) : elections.isError ? (
           <Alert tone="error">{errorMessage(elections.error)}</Alert>
         ) : elections.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-neutral-600">No elections yet.</p>
+          <EmptyState title="No elections yet" text="Start with New election: add positions and candidates, then set the dates." />
         ) : (
           <ul className="divide-y divide-neutral-100">
             {elections.data.items.map((e) => (

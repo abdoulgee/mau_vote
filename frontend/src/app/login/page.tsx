@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { LoginForm } from "./login-form";
+import { SecureArt } from "@/components/illustrations";
 import { Wordmark } from "@/components/ui";
+
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,7 +16,8 @@ export default function LoginPage() {
         <Link href="/" aria-label="MAU VOTE home">
           <Wordmark />
         </Link>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-neutral-900">Sign in</h1>
+        <SecureArt className="mt-6 w-40" />
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">Sign in</h1>
         <p className="mt-1 text-sm text-neutral-600">
           For the System Administrator and department ELCOM accounts. Students do not sign in.
         </p>

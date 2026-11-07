@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Card, Greeting, Loading, SectionHeader, SummaryCard } from "@/components/ui";
+import { DepartmentMark } from "@/components/illustrations";
+import { Alert, Card, Greeting, Loading, QuickAction, SectionHeader, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type ElcomDashboardOut } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 
@@ -20,7 +21,11 @@ export default function ElcomOverviewPage() {
 
   return (
     <>
-      <Greeting name={`${department.management_name} ELCOM`} subtitle={`${department.name} (${department.code})`} />
+      <Greeting
+        name={`${department.management_name} ELCOM`}
+        subtitle={department.name}
+        badge={<DepartmentMark code={department.code} className="size-14" />}
+      />
 
       {current ? (
         <SummaryCard
@@ -42,6 +47,13 @@ export default function ElcomOverviewPage() {
       ) : (
         <SummaryCard title="No election yet" subtitle="Create your department's first election." href="/elcom/elections" linkLabel="Elections" />
       )}
+
+      <nav aria-label="Quick actions" className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+        <QuickAction href="/elcom/elections" icon="ballot" label="Elections" />
+        <QuickAction href={current ? `/elcom/elections/${current.id}/voters` : "/elcom/elections"} icon="people" label="Voters" />
+        <QuickAction href={current ? `/elcom/elections/${current.id}/results` : "/elcom/elections"} icon="chart" label="Results" />
+        <QuickAction href="/elcom/history" icon="clock" label="History" />
+      </nav>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section>

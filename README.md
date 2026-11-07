@@ -62,6 +62,7 @@ until you stop them with `podman stop mauvote-dev-pg mauvote-dev-redis`.
 | Command | What it runs |
 |---|---|
 | `python3 run.py` | API + worker + web app |
+| `python3 run.py --fast` | Same, but serves an optimised build (built once, about a minute): pages open much faster. Use it to click through or demo the app |
 | `python3 run.py --backend` | API + worker only |
 | `python3 backend/run.py --port 8001` | backend only, other options: `--no-worker`, `--no-migrate`, `--no-reload` |
 
@@ -163,6 +164,7 @@ refused.
 | `address already in use` | Another copy is running; stop it, or `python3 run.py --backend --port 8001` and start the web app with `API_INTERNAL_URL=http://localhost:8001 npm run dev` |
 | "Security check failed" / "Cross-site request refused" | Use exactly `http://localhost:3000` (or change `MV_APP_ORIGIN` in `backend/.env`) |
 | Sent back to login immediately | `MV_COOKIE_SECURE` must be `false` for plain http (the default in `.env.example`) |
+| Pages are slow to open | `python3 run.py` is development mode: each page compiles the first time you open it. Use `python3 run.py --fast` |
 | Election stays *Scheduled* / results never appear | The worker is not running (`python3 run.py` starts it) |
 | "Too many attempts" while testing | Rate limits work; wait a minute, or set `MV_RATE_LIMIT_MULTIPLIER` locally |
 | Lost the admin password / phone | `python -m app.cli issue-reset-link --username admin` / `python -m app.cli reset-totp --username admin` (inside `backend/`) |

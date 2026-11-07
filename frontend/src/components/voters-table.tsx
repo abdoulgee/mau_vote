@@ -7,7 +7,7 @@ import { api, errorMessage, type BulkReviewOut, type Page, type RegistrySummary,
 import { formatDateTime } from "@/lib/format";
 
 import { ConfirmDialog } from "./confirm-dialog";
-import { Alert, Badge, Button, Card, Field, Input, Loading, Pagination, Select, Textarea } from "./ui";
+import { Alert, Badge, Button, Card, EmptyState, Field, Input, Loading, Pagination, Select, Textarea } from "./ui";
 
 const PAGE_SIZE = 50;
 
@@ -216,7 +216,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
         ) : voters.isError ? (
           <Alert tone="error">{errorMessage(voters.error)}</Alert>
         ) : voters.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-neutral-600">No registrations match.</p>
+          <EmptyState title="No registrations match" text="Try another search or status, or share the registration link with students." />
         ) : (
           <>
             <div className="-mx-4 overflow-x-auto sm:-mx-5">

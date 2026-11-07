@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 
 import { Avatar } from "@/components/elections";
 import { cleanAnswers, FormFields, type Answers } from "@/components/form-fields";
+import { VoteDoneArt } from "@/components/illustrations";
 import { Turnstile } from "@/components/turnstile";
 import { Alert, Button, Field, Input, Loading } from "@/components/ui";
 import { api, ApiError, errorMessage, type BallotOut, type BallotPositionOut, type VotingInfoOut } from "@/lib/api";
@@ -67,11 +68,9 @@ export function VotingBooth() {
 
   if (step.kind === "done") {
     return (
-      <div className="space-y-5 py-10 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-300 text-3xl text-neutral-950" aria-hidden>
-          ✓
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Your vote has been recorded</h1>
+      <div className="space-y-5 py-6 text-center">
+        <VoteDoneArt className="mx-auto w-52" />
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">Your vote has been recorded</h1>
         <p className="text-neutral-600">
           Thank you for voting in {i.election_title}. Your ballot is stored separately from your identity, so neither the ELCOM nor the
           administrators can see how you voted.

@@ -6,9 +6,10 @@ import type { HistoryItem } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
 import { StatusBadge } from "./elections";
+import { EmptyState } from "./ui";
 
 export function HistoryList({ items, hrefFor }: { items: HistoryItem[]; hrefFor: (item: HistoryItem) => string }) {
-  if (items.length === 0) return <p className="text-sm text-neutral-600">No past elections yet.</p>;
+  if (items.length === 0) return <EmptyState title="No past elections yet" text="Elections appear here once their results are counted." />;
   return (
     <ol className="space-y-4">
       {items.map((item) => (

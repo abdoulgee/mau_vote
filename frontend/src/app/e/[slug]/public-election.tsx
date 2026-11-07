@@ -55,15 +55,17 @@ export function PublicElection() {
         </Link>
       </div>
       {/* Feature card in the reference style: the election at a glance, on royal blue. */}
-      <section className="mt-5 rounded-3xl bg-brand-500 p-5 text-white sm:p-7">
-        <p className="text-sm font-medium text-brand-100">
+      <section className="relative mt-5 overflow-hidden rounded-3xl bg-brand-500 p-5 text-white sm:p-7">
+        <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-white/10" />
+        <span aria-hidden className="absolute -right-6 -bottom-20 size-40 rounded-full bg-white/[0.07]" />
+        <p className="relative text-sm font-medium text-brand-100">
           {e.department_name} ({e.department_code}) · {e.management_name} ELCOM
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{e.title}</h1>
-        <p className="mt-2 text-sm text-brand-100">
+        <h1 className="relative mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{e.title}</h1>
+        <p className="relative mt-2 text-sm text-brand-100">
           <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+        <div className="relative mt-5 flex flex-wrap items-center gap-2 text-sm">
           <StatusBadge status={e.status} />
           <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
             {e.positions.length} {e.positions.length === 1 ? "position" : "positions"}

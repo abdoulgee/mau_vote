@@ -1532,3 +1532,32 @@ are not.
 - **Phone navigation.** A floating charcoal tab bar with labelled icons replaces the hamburger
   menu. The ELCOM has 4 tabs. The admin has 4 tabs plus "More", which opens a sheet with the
   rest. Desktop keeps a sidebar, with the active item in charcoal.
+
+### Artwork, simpler flows and speed (2026-11-07)
+
+- **Artwork.** Original inline-SVG illustrations in `frontend/src/components/illustrations.tsx`:
+  - the logo (a ticked slip going into a ballot box), also the favicon `app/icon.svg`;
+  - the home hero;
+  - the "vote recorded" celebration;
+  - the sign-in shield;
+  - empty states;
+  - department badges coloured from the department code.
+  Inline SVG needs no network request and no CSP exception.
+- **Simpler flows.**
+  - Each election card on the home page carries the student's next action: Vote now, Register,
+    or See results.
+  - The ELCOM's draft election opens on a numbered setup stepper (Ballot, Voting rules,
+    Registration, Schedule), built from the readiness checks, with the current step
+    highlighted.
+  - Both dashboards have quick-action tiles.
+  - The admin dashboard shows the latest five audit entries.
+- **"N" badge.** That was the Next.js development indicator, which sat on the phone tab bar. It
+  is off (`devIndicators: false`); errors still show.
+- **Speed.** Measured locally:
+  - API responses take about 10ms;
+  - a page's server render about 80ms;
+  - in the browser, about 150ms for the production build against about 550ms in development
+    mode, plus a first-visit compile for each page in development mode.
+  The slowness was development mode, so `python3 run.py --fast` builds once and serves the
+  production build. `buttonClass` moved to `components/button-class.ts` so that server
+  components can use it.

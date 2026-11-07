@@ -6,7 +6,8 @@ import Link from "next/link";
 import { AuditTable } from "@/components/audit-table";
 import { AccountBadge } from "@/components/account-badge";
 import { StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Card, Greeting, Loading, Stat, SummaryCard } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Alert, Card, Greeting, Loading, QuickAction, Stat, SummaryCard } from "@/components/ui";
 import { api, errorMessage, type AdminDashboardOut, type DepartmentOut, type Page } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 
@@ -27,7 +28,15 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <Greeting name={me.data?.username ?? "Administrator"} subtitle="System Administration" />
+      <Greeting
+        name={me.data?.username ?? "Administrator"}
+        subtitle="System Administration"
+        badge={
+          <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-500">
+            <Icon name="user" className="size-7" />
+          </span>
+        }
+      />
 
       <SummaryCard
         title={`${d.elections_in_progress.length} ${d.elections_in_progress.length === 1 ? "election" : "elections"} in progress`}
@@ -56,6 +65,13 @@ export default function AdminDashboardPage() {
           </ul>
         )}
       </SummaryCard>
+
+      <nav aria-label="Quick actions" className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+        <QuickAction href="/admin/departments" icon="building" label="Departments" />
+        <QuickAction href="/admin/elections" icon="ballot" label="Elections" />
+        <QuickAction href="/admin/reports" icon="chart" label="Reports" />
+        <QuickAction href="/admin/audit" icon="list" label="Audit" />
+      </nav>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Departments" value={d.departments_total} hint={`${d.departments_active} active`} />
@@ -109,7 +125,7 @@ export default function AdminDashboardPage() {
             </Link>
           }
         >
-          <AuditTable entries={d.recent_activity} showDepartment />
+          <AuditTable entries={d.recent_activity.slice(0, 5)} showDepartment />
         </Card>
       </div>
     </>

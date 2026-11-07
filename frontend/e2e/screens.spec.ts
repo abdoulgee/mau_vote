@@ -57,6 +57,14 @@ test("screens", async ({ page, browser }) => {
   await signIn(elcomPage, elcom.username, elcom.password);
   await expect(elcomPage).toHaveURL(/\/elcom$/);
   await shot(elcomPage, "elcom-overview");
+  // A fresh draft, to see the setup steps.
+  await elcomPage.goto("/elcom/elections");
+  await elcomPage.getByRole("button", { name: "New election" }).click();
+  await elcomPage.getByLabel("Title").fill("Screens draft election");
+  await elcomPage.getByRole("button", { name: "Create" }).click();
+  await elcomPage.waitForURL(/\/ballot$/);
+  await elcomPage.goto(elcomPage.url().replace(/\/ballot$/, ""));
+  await shot(elcomPage, "elcom-draft-steps");
 
   for (const [path, name] of [
     ["/elcom/elections", "elcom-elections"],

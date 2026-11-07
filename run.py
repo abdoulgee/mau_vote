@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Start the whole MAU VOTE app for local development.
 
-    python run.py            # backend (API + worker) and the web app
+    python run.py            # backend (API + worker) and the web app, live-reloading
+    python run.py --fast     # same, but serve an optimised build: pages open much faster
     python run.py --backend  # backend only (same as backend/run.py)
+
+Development mode (the default) recompiles pages as you edit, so each page is
+slow the first time it opens. Use --fast to click through the app or demo it;
+it builds the web app once (about a minute) before starting.
 
 Needs PostgreSQL and Redis running first:
     docker compose -f compose.dev.yaml up -d
@@ -57,7 +62,8 @@ def _interrupt(*_: object) -> None:
 def main() -> None:
     sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]
     backend_only = "--backend" in sys.argv
-    forwarded = [a for a in sys.argv[1:] if a != "--backend"]
+    fast = "--fast" in sys.argv
+    forwarded = [a for a in sys.argv[1:] if a not in ("--backend", "--fast")]
 
     backend = subprocess.Popen(
         [sys.executable, str(BACKEND / "run.py"), *forwarded],
@@ -76,8 +82,14 @@ def main() -> None:
             if not (FRONTEND / "node_modules").exists():
                 print("Installing frontend dependencies (first run)…")
                 subprocess.run([npm, "ci"], cwd=FRONTEND, check=True)
+            if fast:
+                print("Building the web app for --fast (about a minute)…")
+                if subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=False).returncode != 0:
+                    print("The web build failed; see the errors above.")
+                    backend.terminate()
+                    return
             web = subprocess.Popen(
-                [npm, "run", "dev"],
+                [npm, "run", "start", "--", "-p", "3000"] if fast else [npm, "run", "dev"],
                 cwd=FRONTEND,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,

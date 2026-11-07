@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { AccountBadge } from "@/components/account-badge";
-import { Alert, Button, Card, Input, Loading, PageHeader, Pagination } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, Input, Loading, PageHeader, Pagination } from "@/components/ui";
 import { api, errorMessage, type DepartmentOut, type Page } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 
@@ -53,7 +53,7 @@ export default function DepartmentsPage() {
         ) : departments.isError ? (
           <Alert tone="error">{errorMessage(departments.error)}</Alert>
         ) : departments.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-neutral-600">{q ? "No departments match." : "No departments yet."}</p>
+          <EmptyState title={q ? "No departments match" : "No departments yet"} text={q ? "Try another name or code." : "Create the first department with the button above."} />
         ) : (
           <>
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
