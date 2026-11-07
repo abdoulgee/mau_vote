@@ -17,10 +17,10 @@ export function DepartmentHistory() {
   });
   return (
     <>
-      <Link href="/" className="text-sm text-emerald-700 hover:underline">
+      <Link href="/" className="text-sm text-brand-700 hover:underline">
         ← MAU VOTE
       </Link>
-      <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-slate-900">{code.toUpperCase()} election history</h1>
+      <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-neutral-900">{code.toUpperCase()} election history</h1>
       {history.isPending ? (
         <Loading />
       ) : history.isError ? (

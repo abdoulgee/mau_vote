@@ -18,7 +18,7 @@ type ActionSpec = {
   title: string;
   confirm: string;
   tone: "primary" | "danger";
-  variant: "primary" | "secondary" | "danger";
+  variant: "primary" | "secondary" | "danger" | "dangerOutline";
   needsReason?: boolean;
   needsClosingTime?: boolean;
   body: (e: ElectionDetail) => string;
@@ -76,7 +76,7 @@ const SPECS: Record<ActionKey, ActionSpec> = {
     title: "Cancel this election?",
     confirm: "Cancel election",
     tone: "danger",
-    variant: "danger",
+    variant: "dangerOutline",
     needsReason: true,
     body: () =>
       "Cancelling is permanent. The record is kept for history, but no results will ever be published. Use this only if the election cannot continue fairly.",
@@ -147,9 +147,9 @@ export function LifecycleActions({ election, area }: { election: ElectionDetail;
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {available.map((key) => (
-          <Button key={key} variant={SPECS[key].variant} onClick={() => start(key)}>
+          <Button key={key} variant={SPECS[key].variant} onClick={() => start(key)} className="w-full sm:w-auto">
             {SPECS[key].label}
           </Button>
         ))}

@@ -62,11 +62,11 @@ export function EditDepartment({ department }: { department: DepartmentOut }) {
         </Field>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-slate-800">Matric number format</legend>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <legend className="text-sm font-medium text-neutral-800">Matric number format</legend>
+          <label className="flex items-center gap-2 text-sm text-neutral-700">
             <input
               type="checkbox"
-              className="size-4 accent-emerald-700"
+              className="size-4 accent-brand-700"
               checked={useDefaultPattern}
               onChange={(e) => setUseDefaultPattern(e.target.checked)}
             />

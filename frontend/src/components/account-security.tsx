@@ -109,15 +109,15 @@ export function SessionsCard({ shared = false }: { shared?: boolean }) {
       ) : sessions.isError ? (
         <Alert tone="error">{errorMessage(sessions.error)}</Alert>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-neutral-100">
           {sessions.data.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-neutral-900">
                   {s.device ?? "Unknown device"}{" "}
                   {s.is_current && <Badge tone="green">This device</Badge>}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-600">
                   Signed in {formatDateTime(s.created_at)} · active {formatRelative(s.last_seen_at)}
                 </p>
               </div>
@@ -197,10 +197,10 @@ export function TwoFactorCard() {
         )}
         {!enabled && setup && (
           <>
-            <p className="text-sm text-slate-700">1. Scan this QR code with your authenticator app (or enter the key by hand).</p>
+            <p className="text-sm text-neutral-700">1. Scan this QR code with your authenticator app (or enter the key by hand).</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-            <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} className="rounded-md ring-1 ring-slate-200" />
-            <p className="font-mono text-sm break-all text-slate-700">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
+            <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} className="rounded-md ring-1 ring-neutral-300/70" />
+            <p className="font-mono text-sm break-all text-neutral-700">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
             <Field label="2. Enter the 6-digit code it shows" htmlFor="tf-code">
               <Input id="tf-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} className="font-mono tracking-widest" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
             </Field>
@@ -211,7 +211,7 @@ export function TwoFactorCard() {
         )}
         {enabled && !required && (
           <>
-            <p className="text-sm text-slate-600">To turn it off, confirm your password and a current code.</p>
+            <p className="text-sm text-neutral-600">To turn it off, confirm your password and a current code.</p>
             <Field label="Password" htmlFor="tf-off-password">
               <Input id="tf-off-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
@@ -223,7 +223,7 @@ export function TwoFactorCard() {
             </Button>
           </>
         )}
-        {enabled && required && <p className="text-sm text-slate-600">Lost your phone? Another administrator can reset it with the command-line tool.</p>}
+        {enabled && required && <p className="text-sm text-neutral-600">Lost your phone? Another administrator can reset it with the command-line tool.</p>}
       </div>
     </Card>
   );

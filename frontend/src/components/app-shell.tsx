@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ApiError, type Role } from "@/lib/api";
 import { homeFor, useLogout, useMe } from "@/lib/auth";
 
-import { Alert, Button, Loading } from "./ui";
+import { Alert, Button, Loading, Wordmark } from "./ui";
 
 export type NavItem = { href: string; label: string; exact?: boolean };
 
@@ -76,8 +76,8 @@ export function AppShell({
       aria-current={isActive(item) ? "page" : undefined}
       className={
         isActive(item)
-          ? "rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-          : "rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+          ? "flex min-h-11 items-center rounded-lg bg-brand-300/70 px-3 text-sm font-semibold text-neutral-950 md:min-h-9"
+          : "flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-700 hover:bg-white/70 hover:text-neutral-950 md:min-h-9"
       }
     >
       {item.label}
@@ -86,27 +86,32 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200 bg-white print:hidden">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-neutral-300/70 bg-white print:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
-              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+              className="-ml-2 grid size-11 place-items-center rounded-lg text-neutral-800 hover:bg-neutral-100 md:hidden"
               onClick={() => setMenuOpen((open) => !open)}
               aria-label="Toggle navigation"
               aria-expanded={menuOpen}
+              aria-controls="main-nav"
             >
               <svg className="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-                <path d="M3 5h14v1.5H3zM3 9.25h14v1.5H3zM3 13.5h14V15H3z" />
+                {menuOpen ? (
+                  <path d="M5.3 4.2 10 8.9l4.7-4.7 1.1 1.1-4.7 4.7 4.7 4.7-1.1 1.1-4.7-4.7-4.7 4.7-1.1-1.1 4.7-4.7-4.7-4.7z" />
+                ) : (
+                  <path d="M3 5h14v1.5H3zM3 9.25h14v1.5H3zM3 13.5h14V15H3z" />
+                )}
               </svg>
             </button>
-            <Link href={homeFor(user.role)} className="font-semibold text-emerald-800">
-              MAU VOTE
+            <Link href={homeFor(user.role)} aria-label="MAU VOTE home">
+              <Wordmark />
             </Link>
-            <span className="hidden text-sm text-slate-500 sm:inline">{areaLabel}</span>
+            <span className="hidden truncate border-l border-neutral-300 pl-3 text-sm text-neutral-600 lg:inline">{areaLabel}</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-slate-600 sm:inline">
-              Signed in as <strong className="font-medium text-slate-900">{user.username}</strong>
+            <span className="hidden text-sm text-neutral-600 sm:inline">
+              Signed in as <strong className="font-medium text-neutral-900">{user.username}</strong>
             </span>
             <Button variant="secondary" onClick={() => logout.mutate()} loading={logout.isPending}>
               Sign out
@@ -116,10 +121,21 @@ export function AppShell({
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6">
+        {menuOpen && (
+          // Tapping outside the open menu closes it.
+          <button
+            aria-label="Close navigation"
+            tabIndex={-1}
+            className="fixed inset-0 top-16 z-10 bg-black/30 md:hidden"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
         <nav
+          id="main-nav"
           aria-label="Main"
-          className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-14 z-10 flex-col gap-1 border-b border-slate-200 bg-white p-3 shadow md:static md:flex md:w-52 md:shrink-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none print:hidden`}
+          className={`${menuOpen ? "flex" : "hidden"} fixed inset-x-0 top-16 z-20 flex-col gap-1 border-b border-neutral-300 bg-white p-3 shadow-lg md:sticky md:top-20 md:flex md:h-fit md:w-52 md:shrink-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none print:hidden`}
         >
+          <p className="px-3 pb-2 text-xs text-neutral-600 md:hidden">{areaLabel}</p>
           {navLinks}
         </nav>
         <main className="min-w-0 flex-1">

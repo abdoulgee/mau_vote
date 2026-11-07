@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Alert, Button, Field, Input } from "@/components/ui";
+import { Alert, Button, Field, Input, buttonClass } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 
 const MIN_LENGTH = 12;
@@ -42,7 +42,7 @@ export function SetPasswordForm() {
         </Alert>
         <Link
           href="/login"
-          className="inline-flex w-full justify-center rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+          className={buttonClass("primary", "w-full")}
         >
           Continue to sign in
         </Link>

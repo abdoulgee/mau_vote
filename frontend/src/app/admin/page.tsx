@@ -39,21 +39,21 @@ export default function AdminDashboardPage() {
         title="Elections in progress"
         description={`${d.elections_total} elections in total`}
         actions={
-          <Link href="/admin/elections" className="text-sm font-medium text-emerald-700 hover:underline">
+          <Link href="/admin/elections" className="text-sm font-medium text-brand-700 hover:underline">
             All elections
           </Link>
         }
       >
         {d.elections_in_progress.length === 0 ? (
-          <p className="text-sm text-slate-500">No election is scheduled, open or awaiting results.</p>
+          <p className="text-sm text-neutral-600">No election is scheduled, open or awaiting results.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {d.elections_in_progress.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <Link href={`/admin/elections/${e.id}`} className="min-w-0 hover:underline">
-                  <span className="font-semibold text-slate-900">{e.department_code}</span>{" "}
-                  <span className="text-slate-700">— {e.title}</span>
-                  <span className="block text-xs text-slate-500">
+                  <span className="font-semibold text-neutral-900">{e.department_code}</span>{" "}
+                  <span className="text-neutral-700">— {e.title}</span>
+                  <span className="block text-xs text-neutral-600">
                     <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
                   </span>
                 </Link>
@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
         <Card
           title="Departments"
           actions={
-            <Link href="/admin/departments" className="text-sm font-medium text-emerald-700 hover:underline">
+            <Link href="/admin/departments" className="text-sm font-medium text-brand-700 hover:underline">
               Manage
             </Link>
           }
@@ -78,21 +78,21 @@ export default function AdminDashboardPage() {
           ) : departments.isError ? (
             <Alert tone="error">{errorMessage(departments.error)}</Alert>
           ) : departments.data.items.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-neutral-600">
               No departments yet.{" "}
-              <Link href="/admin/departments" className="font-medium text-emerald-700 hover:underline">
+              <Link href="/admin/departments" className="font-medium text-brand-700 hover:underline">
                 Create the first one
               </Link>
               .
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-neutral-100">
               {departments.data.items.map((dept) => (
                 <li key={dept.id} className="flex items-center justify-between gap-3 py-2.5">
                   <Link href={`/admin/departments/${dept.id}`} className="min-w-0 hover:underline">
-                    <span className="font-semibold text-slate-900">{dept.code}</span>{" "}
-                    <span className="text-slate-600">— {dept.name}</span>
-                    <span className="block text-xs text-slate-500">Management: {dept.management_name}</span>
+                    <span className="font-semibold text-neutral-900">{dept.code}</span>{" "}
+                    <span className="text-neutral-600">— {dept.name}</span>
+                    <span className="block text-xs text-neutral-600">Management: {dept.management_name}</span>
                   </Link>
                   <AccountBadge dept={dept} />
                 </li>
@@ -104,7 +104,7 @@ export default function AdminDashboardPage() {
         <Card
           title="Recent activity"
           actions={
-            <Link href="/admin/audit" className="text-sm font-medium text-emerald-700 hover:underline">
+            <Link href="/admin/audit" className="text-sm font-medium text-brand-700 hover:underline">
               Full audit log
             </Link>
           }

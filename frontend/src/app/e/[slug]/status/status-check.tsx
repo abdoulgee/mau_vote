@@ -36,11 +36,11 @@ export function StatusCheck() {
 
   return (
     <>
-      <Link href={`/e/${slug}`} className="text-sm text-emerald-700 hover:underline">
+      <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
         ← Election page
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Check your registration</h1>
-      <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200" noValidate>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">Check your registration</h1>
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl bg-white p-5 ring-1 ring-neutral-300/70" noValidate>
         {lookup.isError && <Alert tone="error">{errorMessage(lookup.error)}</Alert>}
         {result && message && (
           <Alert tone={message.tone} title={`${message.title} — ${result.full_name}`}>
@@ -57,7 +57,7 @@ export function StatusCheck() {
         <Button type="submit" className="w-full" loading={lookup.isPending} disabled={!matric || code.length < 8}>
           Check status
         </Button>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           Lost your voting code? Ask the ELCOM in person. After checking your identity they can issue a new code, and the old one stops
           working.
         </p>

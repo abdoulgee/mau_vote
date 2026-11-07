@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { PrintButton, ResultsView } from "@/components/results-view";
-import { Alert, Loading, PageHeader } from "@/components/ui";
+import { Alert, Loading, PageHeader, buttonClass } from "@/components/ui";
 import { api, errorMessage, type ResultOut } from "@/lib/api";
 import { useElection } from "@/lib/elections";
 
@@ -20,7 +20,7 @@ export default function AdminResultsPage() {
   return (
     <>
       <div className="print:hidden">
-        <Link href={`/admin/elections/${id}`} className="text-sm text-emerald-700 hover:underline">
+        <Link href={`/admin/elections/${id}`} className="text-sm text-brand-700 hover:underline">
           ← {election.data?.title ?? "Election"}
         </Link>
         <PageHeader
@@ -32,7 +32,7 @@ export default function AdminResultsPage() {
                 <PrintButton />
                 <a
                   href={`/api/v1/admin/elections/${id}/results/export`}
-                  className="inline-flex rounded-md bg-white px-3.5 py-2 text-sm font-medium text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+                  className={buttonClass("secondary")}
                 >
                   Download CSV
                 </a>

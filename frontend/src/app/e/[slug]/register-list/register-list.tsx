@@ -19,10 +19,10 @@ export function RegisterList() {
   });
   return (
     <>
-      <Link href={`/e/${slug}`} className="text-sm text-emerald-700 hover:underline">
+      <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
         ← Election page
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Approved voters</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">Approved voters</h1>
       {list.isPending ? (
         <Loading />
       ) : list.isError ? (
@@ -31,7 +31,7 @@ export function RegisterList() {
         </div>
       ) : (
         <>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-neutral-600">
             {list.data.matrics.length} matric numbers are approved to vote in {list.data.election_title}. If you see a matric number that
             does not belong to a real student of the department, or your own number is missing, tell your ELCOM before voting starts.
           </p>
@@ -40,7 +40,7 @@ export function RegisterList() {
             {list.data.matrics
               .filter((m) => m.toLowerCase().includes(q.trim().toLowerCase()))
               .map((m) => (
-                <li key={m} className="rounded bg-white px-2 py-1 ring-1 ring-slate-200">
+                <li key={m} className="rounded bg-white px-2 py-1 ring-1 ring-neutral-300/70">
                   {m}
                 </li>
               ))}

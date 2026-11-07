@@ -18,7 +18,7 @@ export function PublicResults() {
   return (
     <>
       <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href={`/e/${slug}`} className="text-sm text-emerald-700 hover:underline">
+        <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
           ← Election page
         </Link>
         {result.data && <PrintButton />}
@@ -33,7 +33,7 @@ export function PublicResults() {
         </div>
       ) : (
         <>
-          <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-slate-900 print:hidden">{result.data.election_title} — results</h1>
+          <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-neutral-900 print:hidden">{result.data.election_title} — results</h1>
           <ResultsView result={result.data} />
         </>
       )}

@@ -84,12 +84,12 @@ export default function AdminElectionsPage() {
         ) : elections.isError ? (
           <Alert tone="error">{errorMessage(elections.error)}</Alert>
         ) : elections.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500">No elections match.</p>
+          <p className="py-6 text-sm text-neutral-600">No elections match.</p>
         ) : (
           <>
-            <div className="-mx-5 overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="stack-table min-w-full text-left text-sm">
+                <thead className="text-xs uppercase tracking-wide text-neutral-600">
                   <tr>
                     <th className="px-5 py-2 font-medium">Dept.</th>
                     <th className="px-5 py-2 font-medium">Election</th>
@@ -98,23 +98,23 @@ export default function AdminElectionsPage() {
                     <th className="px-5 py-2 font-medium">Ballot</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-neutral-100">
                   {elections.data.items.map((e) => (
-                    <tr key={e.id} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-semibold">{e.department_code}</td>
-                      <td className="px-5 py-3">
-                        <Link href={`/admin/elections/${e.id}`} className="font-medium text-emerald-800 hover:underline">
+                    <tr key={e.id} className="hover:bg-neutral-50">
+                      <td data-label="Department" className="px-5 py-3 font-semibold">{e.department_code}</td>
+                      <td data-primary className="px-5 py-3">
+                        <Link href={`/admin/elections/${e.id}`} className="font-medium text-brand-800 hover:underline">
                           {e.title}
                         </Link>
-                        <span className="block text-xs text-slate-500">{e.year}</span>
+                        <span className="block text-xs text-neutral-600">{e.year}</span>
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Status" className="px-5 py-3">
                         <StatusBadge status={e.status} />
                       </td>
-                      <td className="px-5 py-3 text-slate-600">
+                      <td data-label="Voting" className="px-5 py-3 text-neutral-600">
                         <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
                       </td>
-                      <td className="px-5 py-3 text-slate-600">
+                      <td data-label="Ballot" className="px-5 py-3 text-neutral-600">
                         {e.positions_count} positions · {e.candidates_count} candidates
                       </td>
                     </tr>

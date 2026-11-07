@@ -68,15 +68,15 @@ export function VotingBooth() {
   if (step.kind === "done") {
     return (
       <div className="space-y-5 py-10 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700" aria-hidden>
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-300 text-3xl text-neutral-950" aria-hidden>
           ✓
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Your vote has been recorded</h1>
-        <p className="text-slate-600">
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Your vote has been recorded</h1>
+        <p className="text-neutral-600">
           Thank you for voting in {i.election_title}. Your ballot is stored separately from your identity, so neither the ELCOM nor the
           administrators can see how you voted.
         </p>
-        <Link href={`/e/${slug}`} className="inline-block text-sm font-medium text-emerald-700 hover:underline">
+        <Link href={`/e/${slug}`} className="inline-block text-sm font-medium text-brand-700 hover:underline">
           Back to the election page
         </Link>
       </div>
@@ -85,10 +85,10 @@ export function VotingBooth() {
 
   const header = (
     <div className="mb-6">
-      <Link href={`/e/${slug}`} className="text-sm text-emerald-700 hover:underline">
+      <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
         ← {i.election_title}
       </Link>
-      <p className="mt-2 text-sm text-slate-500">
+      <p className="mt-2 text-sm text-neutral-600">
         {i.department_name} · {i.management_name} ELCOM
       </p>
     </div>
@@ -130,8 +130,8 @@ export function VotingBooth() {
     return (
       <>
         {header}
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Review your choices</h1>
-        <p className="mt-1 text-sm text-slate-600">Voting as {ballot.voter_name}. Once submitted, your vote cannot be changed.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Review your choices</h1>
+        <p className="mt-1 text-sm text-neutral-600">Voting as {ballot.voter_name}. Once submitted, your vote cannot be changed.</p>
         <ol className="mt-5 space-y-3">
           {ballot.positions.map((p, index) => {
             const pick = picks[p.id] ?? EMPTY;
@@ -144,10 +144,10 @@ export function VotingBooth() {
                     .map((c) => c.ballot_name || c.full_name)
                     .join(", ");
             return (
-              <li key={p.id} className="flex items-start justify-between gap-3 rounded-lg bg-white p-4 ring-1 ring-slate-200">
+              <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-neutral-300/70">
                 <div>
-                  <p className="text-sm text-slate-500">{p.title}</p>
-                  <p className="font-medium text-slate-900">{names}</p>
+                  <p className="text-sm text-neutral-600">{p.title}</p>
+                  <p className="font-medium text-neutral-900">{names}</p>
                 </div>
                 <Button variant="ghost" onClick={() => setStep({ kind: "position", index })}>
                   Change
@@ -184,15 +184,15 @@ export function VotingBooth() {
   return (
     <>
       {header}
-      <p className="text-sm font-medium text-slate-500">
+      <p className="text-sm font-medium text-neutral-600">
         Position {index + 1} of {ballot.positions.length}
       </p>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full bg-emerald-600" style={{ width: `${((index + 1) / ballot.positions.length) * 100}%` }} />
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-300">
+        <div className="h-full rounded-r-full bg-brand-500 transition-[width] duration-300" style={{ width: `${((index + 1) / ballot.positions.length) * 100}%` }} />
       </div>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{position.title}</h1>
-      {position.description && <p className="mt-1 text-slate-600">{position.description}</p>}
-      <p className="mt-2 text-sm text-slate-600">
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">{position.title}</h1>
+      {position.description && <p className="mt-1 text-neutral-600">{position.description}</p>}
+      <p className="mt-2 text-sm text-neutral-600">
         {position.unopposed
           ? "There is one candidate. Do you want them to take this office?"
           : position.max_selections > 1
@@ -265,7 +265,7 @@ function ChoiceButton({ selected, onClick, children }: { selected: boolean; onCl
       aria-checked={selected}
       onClick={onClick}
       className={`w-full rounded-lg px-4 py-3 text-left font-medium ring-1 ${
-        selected ? "bg-emerald-50 text-emerald-900 ring-2 ring-emerald-600" : "bg-white text-slate-800 ring-slate-300 hover:ring-slate-400"
+        selected ? "bg-brand-100 text-neutral-950 ring-2 ring-neutral-950" : "bg-white text-neutral-900 ring-neutral-300 hover:ring-neutral-400 active:bg-neutral-50"
       }`}
     >
       {children}
@@ -288,15 +288,15 @@ function CandidateRow({
     <span className="flex items-center gap-3">
       <Avatar name={candidate.full_name} photoUrl={candidate.photo_url} size={52} />
       <span className="min-w-0">
-        <span className="block font-medium text-slate-900">
+        <span className="block font-medium text-neutral-900">
           {candidate.full_name}
-          {candidate.ballot_name && <span className="text-slate-500"> “{candidate.ballot_name}”</span>}
+          {candidate.ballot_name && <span className="text-neutral-600"> “{candidate.ballot_name}”</span>}
         </span>
-        {candidate.level && <span className="block text-sm text-slate-500">{candidate.level} level</span>}
+        {candidate.level && <span className="block text-sm text-neutral-600">{candidate.level} level</span>}
       </span>
     </span>
   );
-  if (isStatic) return <div className="rounded-lg bg-white p-3 ring-1 ring-slate-200">{content}</div>;
+  if (isStatic) return <div className="rounded-xl bg-white p-3 ring-1 ring-neutral-300/70">{content}</div>;
   return (
     <button
       type="button"
@@ -304,14 +304,14 @@ function CandidateRow({
       aria-checked={selected}
       onClick={onClick}
       className={`flex w-full items-center justify-between rounded-lg p-3 text-left ring-1 ${
-        selected ? "bg-emerald-50 ring-2 ring-emerald-600" : "bg-white ring-slate-300 hover:ring-slate-400"
+        selected ? "bg-brand-100 ring-2 ring-neutral-950" : "bg-white ring-neutral-300 hover:ring-neutral-400 active:bg-neutral-50"
       }`}
     >
       {content}
       <span
         aria-hidden
         className={`ml-3 flex size-6 shrink-0 items-center justify-center rounded-full text-sm ${
-          selected ? "bg-emerald-600 text-white" : "ring-1 ring-slate-300"
+          selected ? "bg-neutral-950 text-white" : "ring-1 ring-neutral-400"
         }`}
       >
         {selected ? "✓" : ""}
@@ -349,13 +349,13 @@ function CheckIn({ slug, info, onBallot }: { slug: string; info: VotingInfoOut; 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Vote</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Vote</h1>
+        <p className="mt-1 text-neutral-600">
           {registry ? "Enter your matric number and the voting code you received when you registered." : "Enter your details to receive your ballot."}
         </p>
       </div>
       {checkIn.isError && <Alert tone="error">{errorMessage(checkIn.error)}</Alert>}
-      <div className="space-y-5 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <div className="space-y-5 rounded-xl bg-white p-5 ring-1 ring-neutral-300/70">
         {registry ? (
           <>
             <Field label="Matric number" htmlFor="v-matric">
@@ -368,7 +368,7 @@ function CheckIn({ slug, info, onBallot }: { slug: string; info: VotingInfoOut; 
         ) : (
           <>
             <FormFields fields={info.fields} answers={answers} errors={fieldErrors} onChange={(k, v) => setAnswers((a) => ({ ...a, [k]: v }))} />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-600">
               Only vote with your own matric number. Each matric number can vote once, and voting with someone else&apos;s is electoral fraud.
             </p>
           </>
@@ -378,7 +378,7 @@ function CheckIn({ slug, info, onBallot }: { slug: string; info: VotingInfoOut; 
           Continue to ballot
         </Button>
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-neutral-600">
         Your identity is checked only to stop double voting. Your choices are stored separately, with nothing in the platform linking them
         to you.
       </p>

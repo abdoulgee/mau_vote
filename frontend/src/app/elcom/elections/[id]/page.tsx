@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { VotingWindow } from "@/components/elections";
 import { LifecycleActions } from "@/components/lifecycle-actions";
 import { TurnoutCard } from "@/components/turnout-card";
-import { Alert, Card, CopyField, Loading } from "@/components/ui";
+import { Alert, Card, CopyField, Loading, buttonClass } from "@/components/ui";
 import { api, type ElectionDetail, type ReadinessOut } from "@/lib/api";
 import { useElection } from "@/lib/elections";
 import { formatDateTime, MODE_LABELS } from "@/lib/format";
@@ -38,30 +38,30 @@ export default function ElectionOverviewPage() {
           {(e.allowed_actions.includes("verify") || e.allowed_actions.includes("publish")) && (
             <Link
               href={`/elcom/elections/${e.id}/results`}
-              className="inline-flex rounded-md bg-emerald-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              className={buttonClass()}
             >
               {e.allowed_actions.includes("verify") ? "Review & verify results" : "Publish results"}
             </Link>
           )}
           {e.status === "CANCELLED" && e.cancel_reason && (
-            <p className="mt-3 text-sm text-slate-700">Reason: {e.cancel_reason}</p>
+            <p className="mt-3 text-sm text-neutral-700">Reason: {e.cancel_reason}</p>
           )}
         </Card>
         {e.status === "DRAFT" && <Readiness election={e} />}
         {!["DRAFT", "SCHEDULED"].includes(e.status) && <TurnoutCard area="elcom" electionId={e.id} status={e.status} />}
         <Card title="Summary">
           <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-3 text-sm">
-            <dt className="text-slate-500">Voting mode</dt>
+            <dt className="text-neutral-600">Voting mode</dt>
             <dd>{e.voting_mode ? MODE_LABELS[e.voting_mode] : "Not chosen"}</dd>
-            <dt className="text-slate-500">Voting window</dt>
+            <dt className="text-neutral-600">Voting window</dt>
             <dd>
               <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
             </dd>
-            <dt className="text-slate-500">Ballot</dt>
+            <dt className="text-neutral-600">Ballot</dt>
             <dd>
               {e.positions_count} positions, {e.candidates_count} candidates
             </dd>
-            <dt className="text-slate-500">Matric codes</dt>
+            <dt className="text-neutral-600">Matric codes</dt>
             <dd className="font-mono">{e.accepted_codes.join(", ")}</dd>
           </dl>
         </Card>
@@ -94,9 +94,9 @@ function TimelineItem({ label, at, note }: { label: string; at?: string | null; 
   if (!at) return null;
   return (
     <li>
-      <span className="font-medium text-slate-900">{label}</span>{" "}
-      <span className="text-slate-500">{formatDateTime(at)}</span>
-      {note && <p className="text-slate-600">“{note}”</p>}
+      <span className="font-medium text-neutral-900">{label}</span>{" "}
+      <span className="text-neutral-600">{formatDateTime(at)}</span>
+      {note && <p className="text-neutral-600">“{note}”</p>}
     </li>
   );
 }
@@ -122,15 +122,15 @@ function Readiness({ election }: { election: ElectionDetail }) {
       <ul className="space-y-2 text-sm">
         {readiness.data.checks.map((check) => (
           <li key={check.code} className="flex items-start gap-2">
-            <span aria-hidden className={check.ok ? "text-emerald-600" : "text-red-600"}>
+            <span aria-hidden className={check.ok ? "text-brand-600" : "text-red-600"}>
               {check.ok ? "✓" : "✗"}
             </span>
-            <span className={check.ok ? "text-slate-500" : "text-slate-900"}>
+            <span className={check.ok ? "text-neutral-600" : "text-neutral-900"}>
               {check.message}{" "}
               {!check.ok && (
                 <Link
                   href={`/elcom/elections/${election.id}/${fixLink[check.code] ?? "settings"}`}
-                  className="font-medium text-emerald-700 hover:underline"
+                  className="font-medium text-brand-700 hover:underline"
                 >
                   Fix
                 </Link>

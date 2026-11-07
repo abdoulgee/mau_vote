@@ -53,12 +53,12 @@ export default function DepartmentsPage() {
         ) : departments.isError ? (
           <Alert tone="error">{errorMessage(departments.error)}</Alert>
         ) : departments.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500">{q ? "No departments match." : "No departments yet."}</p>
+          <p className="py-6 text-sm text-neutral-600">{q ? "No departments match." : "No departments yet."}</p>
         ) : (
           <>
-            <div className="-mx-5 overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="stack-table min-w-full text-left text-sm">
+                <thead className="text-xs uppercase tracking-wide text-neutral-600">
                   <tr>
                     <th className="px-5 py-2 font-medium">Code</th>
                     <th className="px-5 py-2 font-medium">Department</th>
@@ -67,25 +67,25 @@ export default function DepartmentsPage() {
                     <th className="px-5 py-2 font-medium">Last sign-in</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-neutral-100">
                   {departments.data.items.map((dept) => (
-                    <tr key={dept.id} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-semibold">
-                        <Link href={`/admin/departments/${dept.id}`} className="text-emerald-800 hover:underline">
+                    <tr key={dept.id} className="hover:bg-neutral-50">
+                      <td data-primary className="px-5 py-3 font-semibold">
+                        <Link href={`/admin/departments/${dept.id}`} className="text-brand-800 hover:underline">
                           {dept.code}
                         </Link>
                       </td>
-                      <td className="px-5 py-3 text-slate-800">{dept.name}</td>
-                      <td className="px-5 py-3 text-slate-700">
+                      <td data-label="Department" className="px-5 py-3 text-neutral-800">{dept.name}</td>
+                      <td data-label="ELCOM" className="px-5 py-3 text-neutral-700">
                         {dept.management_name}
                         {dept.account && (
-                          <span className="block text-xs text-slate-500">login: {dept.account.username}</span>
+                          <span className="block text-xs text-neutral-600">login: {dept.account.username}</span>
                         )}
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Account" className="px-5 py-3">
                         <AccountBadge dept={dept} />
                       </td>
-                      <td className="px-5 py-3 text-slate-600">{formatRelative(dept.account?.last_login_at)}</td>
+                      <td data-label="Last sign-in" className="px-5 py-3 text-neutral-600">{formatRelative(dept.account?.last_login_at)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -118,7 +118,7 @@ export default function DepartmentDetailPage() {
 
   return (
     <>
-      <Link href="/admin/departments" className="text-sm text-emerald-700 hover:underline">
+      <Link href="/admin/departments" className="text-sm text-brand-700 hover:underline">
         ← All departments
       </Link>
       <PageHeader
@@ -149,19 +149,19 @@ export default function DepartmentDetailPage() {
             {account ? (
               <div className="space-y-4">
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                  <dt className="text-slate-500">Username</dt>
-                  <dd className="font-mono text-slate-900">{account.username}</dd>
-                  <dt className="text-slate-500">Password</dt>
-                  <dd className="text-slate-900">{account.has_password ? "Set" : "Not set (awaiting setup link)"}</dd>
-                  <dt className="text-slate-500">Status</dt>
-                  <dd className="text-slate-900">
+                  <dt className="text-neutral-600">Username</dt>
+                  <dd className="font-mono text-neutral-900">{account.username}</dd>
+                  <dt className="text-neutral-600">Password</dt>
+                  <dd className="text-neutral-900">{account.has_password ? "Set" : "Not set (awaiting setup link)"}</dd>
+                  <dt className="text-neutral-600">Status</dt>
+                  <dd className="text-neutral-900">
                     {account.is_active ? "Enabled" : "Disabled"}
                     {account.is_locked && " · temporarily locked"}
                   </dd>
-                  <dt className="text-slate-500">Last sign-in</dt>
-                  <dd className="text-slate-900">{formatRelative(account.last_login_at)}</dd>
-                  <dt className="text-slate-500">Signed-in devices</dt>
-                  <dd className="text-slate-900">{account.active_sessions}</dd>
+                  <dt className="text-neutral-600">Last sign-in</dt>
+                  <dd className="text-neutral-900">{formatRelative(account.last_login_at)}</dd>
+                  <dt className="text-neutral-600">Signed-in devices</dt>
+                  <dd className="text-neutral-900">{account.active_sessions}</dd>
                 </dl>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setPending("reset")}>
@@ -188,7 +188,7 @@ export default function DepartmentDetailPage() {
 
           <Card title="Department status">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-neutral-600">
                 {d.is_active
                   ? "Active. Its management account can sign in."
                   : "Inactive. Its management account cannot sign in."}
@@ -207,18 +207,18 @@ export default function DepartmentDetailPage() {
 
       <Card className="mt-6" title="Elections">
         {elections.data && elections.data.items.length > 0 ? (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {elections.data.items.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <Link href={`/admin/elections/${e.id}`} className="font-medium text-slate-900 hover:underline">
-                  {e.title} <span className="font-normal text-slate-500">({e.year})</span>
+                <Link href={`/admin/elections/${e.id}`} className="font-medium text-neutral-900 hover:underline">
+                  {e.title} <span className="font-normal text-neutral-600">({e.year})</span>
                 </Link>
                 <StatusBadge status={e.status} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-500">No elections yet.</p>
+          <p className="text-sm text-neutral-600">No elections yet.</p>
         )}
       </Card>
 

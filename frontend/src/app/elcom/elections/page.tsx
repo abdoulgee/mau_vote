@@ -30,16 +30,16 @@ export default function ElcomElectionsPage() {
         ) : elections.isError ? (
           <Alert tone="error">{errorMessage(elections.error)}</Alert>
         ) : elections.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500">No elections yet.</p>
+          <p className="py-6 text-sm text-neutral-600">No elections yet.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {elections.data.items.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <Link href={`/elcom/elections/${e.id}`} className="font-medium text-slate-900 hover:underline">
+                  <Link href={`/elcom/elections/${e.id}`} className="font-medium text-neutral-900 hover:underline">
                     {e.title}
                   </Link>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-neutral-600">
                     {e.year} · {e.positions_count} positions · {e.candidates_count} candidates ·{" "}
                     <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
                   </p>

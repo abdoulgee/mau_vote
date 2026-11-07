@@ -12,7 +12,7 @@ export default function AdminVotersPage() {
   const election = useElection("admin", id);
   return (
     <>
-      <Link href={`/admin/elections/${id}`} className="text-sm text-emerald-700 hover:underline">
+      <Link href={`/admin/elections/${id}`} className="text-sm text-brand-700 hover:underline">
         ← {election.data?.title ?? "Election"}
       </Link>
       <PageHeader

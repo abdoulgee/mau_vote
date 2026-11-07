@@ -96,7 +96,7 @@ export function LoginForm() {
       >
         Sign in
       </Button>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-neutral-600">
         Forgot your password? Ask the System Administrator for a reset link.
       </p>
     </form>

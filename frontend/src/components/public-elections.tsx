@@ -16,7 +16,7 @@ export function PublicElections() {
 
   if (elections.isPending) return <Loading label="Loading elections…" />;
   if (elections.isError || elections.data.length === 0) {
-    return <p className="text-sm text-slate-500">No elections are currently scheduled.</p>;
+    return <p className="text-sm text-neutral-600">No elections are currently scheduled.</p>;
   }
   return (
     <ul className="space-y-3">
@@ -24,14 +24,14 @@ export function PublicElections() {
         <li key={e.slug}>
           <Link
             href={`/e/${e.slug}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-neutral-300/70 transition hover:ring-neutral-950 active:bg-neutral-50"
           >
             <span className="min-w-0">
-              <span className="block font-medium text-slate-900">{e.title}</span>
-              <span className="block text-sm text-slate-500">
+              <span className="block font-medium text-neutral-900">{e.title}</span>
+              <span className="block text-sm text-neutral-600">
                 {e.department_name} ({e.department_code}) · {e.management_name}
               </span>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-neutral-600">
                 <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
               </span>
             </span>

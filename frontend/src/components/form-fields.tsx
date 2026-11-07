@@ -56,11 +56,11 @@ export function FormFields({
                 {field.options.map((o) => {
                   const checked = multiple ? (value as string[]).includes(o.value) : value === o.value;
                   return (
-                    <label key={o.value} className="flex items-center gap-2 text-sm text-slate-800">
+                    <label key={o.value} className="flex items-center gap-2 text-sm text-neutral-800">
                       <input
                         type={multiple ? "checkbox" : "radio"}
                         name={field.field_key}
-                        className="size-4 accent-emerald-700"
+                        className="size-4 accent-brand-700"
                         checked={checked}
                         onChange={(e) => {
                           if (!multiple) onChange(field.field_key, o.value);

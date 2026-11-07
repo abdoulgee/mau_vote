@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { BallotView, StatusBadge, VotingWindow } from "@/components/elections";
-import { Alert, Loading } from "@/components/ui";
+import { Alert, Loading, Wordmark, buttonClass } from "@/components/ui";
 import { api, ApiError, type PublicElectionDetail, type PublicFormOut } from "@/lib/api";
 
 const STATUS_MESSAGE: Record<string, string> = {
@@ -35,46 +35,47 @@ export function PublicElection() {
     );
   }
   const e = election.data;
+  const cta =
+    e.status === "OPEN"
+      ? { href: `/e/${slug}/vote`, label: "Vote now" }
+      : e.status === "PUBLISHED" || e.status === "ARCHIVED"
+        ? { href: `/e/${slug}/results`, label: "View results" }
+        : null;
 
   return (
     <>
-      <Link href="/" className="text-sm text-emerald-700 hover:underline">
-        ← MAU VOTE
+      <Link href="/" aria-label="MAU VOTE: all elections">
+        <Wordmark />
       </Link>
-      <p className="mt-4 text-sm font-medium text-slate-500">
+      <p className="mt-4 text-sm font-medium text-neutral-600">
         {e.department_name} ({e.department_code}) · {e.management_name} ELCOM ·{" "}
-        <Link href={`/history/${e.department_code}`} className="text-emerald-700 hover:underline">
+        <Link href={`/history/${e.department_code}`} className="text-brand-700 hover:underline">
           past elections
         </Link>
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">{e.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{e.title}</h1>
         <StatusBadge status={e.status} />
       </div>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-neutral-600">
         <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
       </p>
-      {e.description && <p className="mt-4 whitespace-pre-line text-slate-700">{e.description}</p>}
+      {e.description && <p className="mt-4 whitespace-pre-line text-neutral-700">{e.description}</p>}
 
-      {e.status === "OPEN" && (
-        <div className="mt-6">
-          <Link
-            href={`/e/${slug}/vote`}
-            className="inline-flex w-full justify-center rounded-md bg-emerald-700 px-5 py-3 text-base font-semibold text-white hover:bg-emerald-800 sm:w-auto"
-          >
-            Vote now
-          </Link>
-        </div>
-      )}
-      {(e.status === "PUBLISHED" || e.status === "ARCHIVED") && (
-        <div className="mt-6">
-          <Link
-            href={`/e/${slug}/results`}
-            className="inline-flex w-full justify-center rounded-md bg-emerald-700 px-5 py-3 text-base font-semibold text-white hover:bg-emerald-800 sm:w-auto"
-          >
-            View results
-          </Link>
-        </div>
+      {cta && (
+        <>
+          <div className="mt-6 hidden sm:block">
+            <Link href={cta.href} className={buttonClass("primary", "text-base font-semibold sm:min-h-11 sm:px-5")}>
+              {cta.label}
+            </Link>
+          </div>
+          {/* Phones: the main action stays in reach while students scroll the candidates. */}
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-300 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden print:hidden">
+            <Link href={cta.href} className={buttonClass("primary", "min-h-12 w-full text-base font-semibold")}>
+              {cta.label}
+            </Link>
+          </div>
+        </>
       )}
       {e.voting_mode === "REGISTRY" && !["PUBLISHED", "ARCHIVED", "CANCELLED"].includes(e.status) && (
         <RegistrationLinks slug={slug} />
@@ -88,9 +89,10 @@ export function PublicElection() {
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-4 text-xl font-semibold text-slate-900">Candidates</h2>
+        <h2 className="mb-4 text-xl font-semibold text-neutral-900">Candidates</h2>
         <BallotView positions={e.positions} />
       </section>
+      {cta && <div className="h-20 sm:hidden" aria-hidden />}
     </>
   );
 }
@@ -103,19 +105,13 @@ function RegistrationLinks({ slug }: { slug: string }) {
   });
   if (!form.data) return null;
   return (
-    <div className="mt-6 flex flex-wrap gap-3">
+    <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
       {form.data.accepting && (
-        <Link
-          href={`/e/${slug}/register`}
-          className="inline-flex rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
-        >
+        <Link href={`/e/${slug}/register`} className={buttonClass("primary", "min-h-12 text-base font-semibold sm:min-h-9 sm:text-sm")}>
           Register to vote
         </Link>
       )}
-      <Link
-        href={`/e/${slug}/status`}
-        className="inline-flex rounded-md px-4 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-600 hover:bg-emerald-50"
-      >
+      <Link href={`/e/${slug}/status`} className={buttonClass("secondary")}>
         Check registration status
       </Link>
     </div>

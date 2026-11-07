@@ -40,9 +40,9 @@ function LevelStats({ electionId }: { electionId: string }) {
   if (levels.length === 0 || (levels.length === 1 && levels[0].level === null)) return null;
   return (
     <Card title="By level">
-      <div className="-mx-5 overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-slate-500">
+      <div className="-mx-4 overflow-x-auto sm:-mx-5">
+        <table className="stack-table min-w-full text-left text-sm">
+          <thead className="text-xs uppercase tracking-wide text-neutral-600">
             <tr>
               <th className="px-5 py-2 font-medium">Level</th>
               <th className="px-3 py-2 text-right font-medium">Registered</th>
@@ -52,15 +52,15 @@ function LevelStats({ electionId }: { electionId: string }) {
               <th className="px-5 py-2 text-right font-medium">Turnout</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {levels.map((row) => (
               <tr key={row.level ?? "none"}>
-                <td className="px-5 py-2.5">{row.level ? `${row.level} level` : "Not given"}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{row.registered}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{row.eligible}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{row.rejected}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{row.voted}</td>
-                <td className="px-5 py-2.5 text-right tabular-nums">{percent(row.voted, row.eligible)}</td>
+                <td data-primary className="px-5 py-2.5">{row.level ? `${row.level} level` : "Level not given"}</td>
+                <td data-label="Registered" className="px-3 py-2.5 text-right tabular-nums">{row.registered}</td>
+                <td data-label="Eligible" className="px-3 py-2.5 text-right tabular-nums">{row.eligible}</td>
+                <td data-label="Rejected" className="px-3 py-2.5 text-right tabular-nums">{row.rejected}</td>
+                <td data-label="Voted" className="px-3 py-2.5 text-right tabular-nums">{row.voted}</td>
+                <td data-label="Turnout" className="px-5 py-2.5 text-right tabular-nums">{percent(row.voted, row.eligible)}</td>
               </tr>
             ))}
           </tbody>

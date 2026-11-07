@@ -29,12 +29,12 @@ export function AuditTable({
   showIp?: boolean;
 }) {
   if (entries.length === 0) {
-    return <p className="py-6 text-sm text-slate-500">No activity recorded yet.</p>;
+    return <p className="py-6 text-sm text-neutral-600">No activity recorded yet.</p>;
   }
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="min-w-full text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-slate-500">
+    <div className="-mx-4 overflow-x-auto sm:-mx-5">
+      <table className="stack-table min-w-full text-left text-sm">
+        <thead className="text-xs uppercase tracking-wide text-neutral-600">
           <tr>
             <th className="px-5 py-2 font-medium">When</th>
             <th className="px-5 py-2 font-medium">Action</th>
@@ -44,17 +44,17 @@ export function AuditTable({
             <th className="px-5 py-2 font-medium">Details</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-neutral-100">
           {entries.map((entry) => (
             <tr key={entry.id} className="align-top">
-              <td className="whitespace-nowrap px-5 py-2.5 text-slate-600">{formatDateTime(entry.occurred_at)}</td>
-              <td className="px-5 py-2.5 font-medium text-slate-900">{humanizeAction(entry.action)}</td>
-              <td className="px-5 py-2.5 text-slate-700">
+              <td data-label="When" className="whitespace-nowrap px-5 py-2.5 text-neutral-600">{formatDateTime(entry.occurred_at)}</td>
+              <td data-primary className="px-5 py-2.5 font-medium text-neutral-900">{humanizeAction(entry.action)}</td>
+              <td data-label="By" className="px-5 py-2.5 text-neutral-700">
                 {entry.actor_username ?? (entry.actor_type === "SYSTEM" ? "System" : "—")}
               </td>
-              {showDepartment && <td className="px-5 py-2.5 text-slate-700">{entry.department_code ?? "—"}</td>}
-              {showIp && <td className="px-5 py-2.5 font-mono text-xs text-slate-500">{entry.ip_address ?? "—"}</td>}
-              <td className="px-5 py-2.5 text-slate-600">{summarize(entry) ?? ""}</td>
+              {showDepartment && <td data-label="Department" className="px-5 py-2.5 text-neutral-700">{entry.department_code ?? "—"}</td>}
+              {showIp && <td data-label="IP" className="px-5 py-2.5 font-mono text-xs text-neutral-600">{entry.ip_address ?? "—"}</td>}
+              <td data-label="Details" className="px-5 py-2.5 text-neutral-600">{summarize(entry) ?? ""}</td>
             </tr>
           ))}
         </tbody>

@@ -87,7 +87,7 @@ function MatricFormat({ settings }: { settings: SettingsOut }) {
             onChange={(e) => setPattern(e.target.value)}
           />
         </Field>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           {settings.default_matric_pattern_is_builtin ? "Currently the built-in format." : "Currently a custom format."} It cannot be
           changed while a scheduled or open election depends on it.
         </p>

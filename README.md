@@ -106,6 +106,7 @@ cd backend
 .venv/bin/ruff check . && .venv/bin/mypy app
 cd ../frontend && npm run lint && npm run typecheck && npm run build
 npm run test:e2e                 # browser tests (see below)
+SHOTS_DIR=/tmp/shots npm run screens   # screenshot every page at phone width, for visual review
 cd .. && make audit              # known vulnerabilities: pip-audit + npm audit
 make zap                         # OWASP ZAP passive scan of the running app (pulls ~1.7 GB once)
 ```
@@ -114,7 +115,8 @@ The tests use `postgresql+psycopg://postgres:postgres@localhost:5433/mauvote_tes
 `run.py`). Set
 `MV_TEST_DATABASE_URL` to use another database, and `MV_TEST_REDIS_URL` to also test the Redis
 rate limiter. After changing the API, run `npm run gen:api` in `frontend/` (CI fails if the types
-are stale).
+are stale). After changing frontend dependencies, run `make lock`: older local npm versions drop
+optional entries from `package-lock.json` that `npm ci` in Docker and CI needs.
 
 **Browser end-to-end tests** (`frontend/e2e/`, Playwright) drive the real app in Google Chrome:
 

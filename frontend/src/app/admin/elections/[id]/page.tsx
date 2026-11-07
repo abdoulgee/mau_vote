@@ -33,7 +33,7 @@ export default function AdminElectionPage() {
 
   return (
     <>
-      <Link href="/admin/elections" className="text-sm text-emerald-700 hover:underline">
+      <Link href="/admin/elections" className="text-sm text-brand-700 hover:underline">
         ← All elections
       </Link>
       <PageHeader
@@ -52,19 +52,19 @@ export default function AdminElectionPage() {
         <div className="space-y-6">
           <Card title="Details">
             <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2 text-sm">
-              <dt className="text-slate-500">Mode</dt>
+              <dt className="text-neutral-600">Mode</dt>
               <dd>{e.voting_mode ? MODE_LABELS[e.voting_mode] : "Not chosen"}</dd>
-              <dt className="text-slate-500">Window</dt>
+              <dt className="text-neutral-600">Window</dt>
               <dd>
                 <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
               </dd>
-              <dt className="text-slate-500">Codes</dt>
+              <dt className="text-neutral-600">Codes</dt>
               <dd className="font-mono">{e.accepted_codes.join(", ")}</dd>
-              <dt className="text-slate-500">Created</dt>
+              <dt className="text-neutral-600">Created</dt>
               <dd>{formatDateTime(e.created_at)}</dd>
               {e.cancel_reason && (
                 <>
-                  <dt className="text-slate-500">Cancelled</dt>
+                  <dt className="text-neutral-600">Cancelled</dt>
                   <dd>{e.cancel_reason}</dd>
                 </>
               )}
@@ -74,7 +74,7 @@ export default function AdminElectionPage() {
             <Card
               title="Results"
               actions={
-                <Link href={`/admin/elections/${e.id}/results`} className="text-sm font-medium text-emerald-700 hover:underline">
+                <Link href={`/admin/elections/${e.id}/results`} className="text-sm font-medium text-brand-700 hover:underline">
                   View results
                 </Link>
               }
@@ -83,7 +83,7 @@ export default function AdminElectionPage() {
           <Card
             title="Voter registry"
             actions={
-              <Link href={`/admin/elections/${e.id}/voters`} className="text-sm font-medium text-emerald-700 hover:underline">
+              <Link href={`/admin/elections/${e.id}/voters`} className="text-sm font-medium text-brand-700 hover:underline">
                 Open registry
               </Link>
             }
@@ -99,7 +99,7 @@ export default function AdminElectionPage() {
                   ["Disputed", registry.data.disputed],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-xs text-slate-500">{label}</dt>
+                    <dt className="text-xs text-neutral-600">{label}</dt>
                     <dd className="text-lg font-semibold tabular-nums">{value}</dd>
                   </div>
                 ))}

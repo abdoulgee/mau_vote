@@ -13,15 +13,26 @@ function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "danger" | "dangerOutline" | "ghost";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:outline-emerald-700",
-  secondary:
-    "bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:outline-slate-500",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600",
-  ghost: "text-slate-700 hover:bg-slate-100 focus-visible:outline-slate-500",
+  primary: "bg-neutral-950 text-white hover:bg-neutral-800 active:bg-neutral-700",
+  secondary: "bg-white text-neutral-950 ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50 active:bg-neutral-100",
+  danger: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
+  // Drastic but rare actions (cancel an election): red, without shouting.
+  dangerOutline: "bg-white text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-50 active:bg-red-100",
+  ghost: "text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200",
 };
+
+// 44px tall on phones (a comfortable touch target), 36px from the sm breakpoint.
+const buttonBase =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:min-h-9 sm:px-3.5 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+
+/** Button styles for links that act as buttons (navigation, downloads). */
+export function buttonClass(variant: ButtonVariant = "primary", className?: string): string {
+  return cx(buttonBase, buttonStyles[variant], className);
+}
 
 export function Button({
   variant = "primary",
@@ -33,12 +44,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; loading?: boolean }) {
   return (
     <button
-      className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
-        buttonStyles[variant],
-        className,
-      )}
+      className={buttonClass(variant, className)}
       disabled={disabled || loading}
       {...props}
     >
@@ -48,13 +54,17 @@ export function Button({
   );
 }
 
+// text-base (16px) below sm: smaller text makes iOS Safari zoom into the field.
+const FIELD_BASE =
+  "block min-h-11 rounded-lg border-0 bg-white px-3 py-2 text-base text-neutral-950 ring-1 ring-inset ring-neutral-300 sm:min-h-9 sm:text-sm";
+
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       className={cx(
-        "block w-full rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300",
-        "placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-emerald-600",
-        "disabled:bg-slate-50 disabled:text-slate-500",
+        FIELD_BASE,
+        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
+        "disabled:bg-neutral-100 disabled:text-neutral-600",
         className,
       )}
       {...props}
@@ -77,16 +87,16 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-neutral-950">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm font-medium text-red-700" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p className="text-xs text-neutral-600">{hint}</p>
       ) : null}
     </div>
   );
@@ -106,17 +116,17 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cx("rounded-lg bg-white shadow-sm ring-1 ring-slate-200", className)}>
+    <section className={cx("rounded-xl bg-white ring-1 ring-neutral-300/70", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-200 px-4 py-4 sm:px-5">
           <div>
-            {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+            {title && <h2 className="text-base font-semibold text-neutral-950">{title}</h2>}
+            {description && <p className="mt-0.5 text-sm text-neutral-600">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </header>
       )}
-      {children !== undefined && <div className="px-5 py-4">{children}</div>}
+      {children !== undefined && <div className="px-4 py-4 sm:px-5">{children}</div>}
     </section>
   );
 }
@@ -124,18 +134,19 @@ export function Card({
 type Tone = "green" | "gray" | "red" | "amber" | "blue";
 
 const badgeStyles: Record<Tone, string> = {
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  gray: "bg-slate-100 text-slate-700 ring-slate-500/20",
-  red: "bg-red-50 text-red-800 ring-red-600/20",
-  amber: "bg-amber-50 text-amber-800 ring-amber-600/20",
-  blue: "bg-sky-50 text-sky-800 ring-sky-600/20",
+  // "green" is the positive tone (elected, open, approved): the palette's blue, solid.
+  green: "bg-brand-300 text-neutral-950 ring-brand-400",
+  gray: "bg-neutral-100 text-neutral-800 ring-neutral-300",
+  red: "bg-red-50 text-red-800 ring-red-600/25",
+  amber: "bg-amber-50 text-amber-900 ring-amber-600/25",
+  blue: "bg-brand-100 text-brand-900 ring-brand-300",
 };
 
 export function Badge({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
+        "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
         badgeStyles[tone],
       )}
     >
@@ -145,10 +156,10 @@ export function Badge({ tone = "gray", children }: { tone?: Tone; children: Reac
 }
 
 const alertStyles: Record<"info" | "warning" | "error" | "success", string> = {
-  info: "bg-sky-50 text-sky-900 ring-sky-200",
-  warning: "bg-amber-50 text-amber-900 ring-amber-200",
-  error: "bg-red-50 text-red-900 ring-red-200",
-  success: "bg-emerald-50 text-emerald-900 ring-emerald-200",
+  info: "bg-brand-50 text-brand-950 ring-brand-300",
+  warning: "bg-amber-50 text-amber-950 ring-amber-300",
+  error: "bg-red-50 text-red-950 ring-red-300",
+  success: "bg-brand-100 text-neutral-950 ring-brand-300",
 };
 
 export function Alert({
@@ -162,7 +173,7 @@ export function Alert({
 }) {
   return (
     <div
-      className={cx("rounded-md px-4 py-3 text-sm ring-1 ring-inset", alertStyles[tone])}
+      className={cx("rounded-lg px-4 py-3 text-sm ring-1 ring-inset", alertStyles[tone])}
       role={tone === "error" ? "alert" : "status"}
     >
       {title && <p className="font-semibold">{title}</p>}
@@ -182,7 +193,7 @@ export function Spinner({ className }: { className?: string }) {
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 py-10 text-sm text-slate-500" role="status">
+    <div className="flex items-center gap-2 py-10 text-sm text-neutral-600" role="status">
       <Spinner /> {label}
     </div>
   );
@@ -198,22 +209,22 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight text-neutral-950 sm:text-2xl">{title}</h1>
+        {description && <p className="mt-1 text-sm text-neutral-600">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   );
 }
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-lg bg-white px-4 py-4 shadow-sm ring-1 ring-slate-200">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    <div className="rounded-xl bg-white px-4 py-4 ring-1 ring-neutral-300/70">
+      <p className="text-sm text-neutral-600">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-950">{value}</p>
+      {hint && <p className="mt-1 text-xs text-neutral-600">{hint}</p>}
     </div>
   );
 }
@@ -231,11 +242,11 @@ export function Pagination({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
-    <div className="flex items-center justify-between gap-3 pt-4 text-sm text-slate-600">
+    <div className="flex flex-col gap-3 pt-4 text-sm text-neutral-600 sm:flex-row sm:items-center sm:justify-between">
       <span>
         {total} {total === 1 ? "entry" : "entries"} · page {page} of {pages}
       </span>
-      <div className="flex gap-2">
+      <div className="flex gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         <Button variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           Previous
         </Button>
@@ -271,8 +282,8 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cx(
-        "block w-full rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300",
-        "placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-emerald-600",
+        FIELD_BASE,
+        "w-full placeholder:text-neutral-500 focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
         className,
       )}
       {...props}
@@ -284,11 +295,25 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cx(
-        "block rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300",
-        "focus:ring-2 focus:ring-inset focus:ring-emerald-600",
+        FIELD_BASE,
+        "w-full pr-8 sm:w-auto sm:max-w-full focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none",
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** The MAU VOTE mark: a ballot tick in the palette's blue on black, and the name. */
+export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
+  return (
+    <span className={cx("inline-flex items-center gap-2 font-bold tracking-tight text-neutral-950", className)}>
+      <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-neutral-950">
+        <svg viewBox="0 0 20 20" className="size-4 text-brand-300" fill="none" stroke="currentColor" strokeWidth="2.6">
+          <path d="M4.5 10.5l3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      {!compact && <span>MAU VOTE</span>}
+    </span>
   );
 }

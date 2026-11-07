@@ -39,21 +39,21 @@ export default function AdminCandidatesPage() {
         ) : candidates.isError ? (
           <Alert tone="error">{errorMessage(candidates.error)}</Alert>
         ) : candidates.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500">No candidates found.</p>
+          <p className="py-6 text-sm text-neutral-600">No candidates found.</p>
         ) : (
           <>
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-neutral-100">
               {candidates.data.items.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <Avatar name={c.full_name} photoUrl={c.photo_url} size={40} />
                   <div className="min-w-0 text-sm">
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-neutral-900">
                       {c.full_name}
-                      {c.matric && <span className="font-normal text-slate-500"> · {c.matric}</span>}
+                      {c.matric && <span className="font-normal text-neutral-600"> · {c.matric}</span>}
                     </p>
-                    <p className="text-slate-600">
+                    <p className="text-neutral-600">
                       {c.position_title} ·{" "}
-                      <Link href={`/admin/elections/${c.election_id}`} className="text-emerald-700 hover:underline">
+                      <Link href={`/admin/elections/${c.election_id}`} className="text-brand-700 hover:underline">
                         {c.department_code} {c.election_title}
                       </Link>
                     </p>

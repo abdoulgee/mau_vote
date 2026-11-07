@@ -27,14 +27,14 @@ export default function ElcomOverviewPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Department">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <dt className="text-slate-500">Department</dt>
-            <dd className="text-slate-900">{department.name}</dd>
-            <dt className="text-slate-500">Code</dt>
-            <dd className="font-semibold text-slate-900">{department.code}</dd>
-            <dt className="text-slate-500">Management (ELCOM)</dt>
-            <dd className="text-slate-900">{department.management_name}</dd>
-            <dt className="text-slate-500">Accepted matric numbers</dt>
-            <dd className="text-slate-900">
+            <dt className="text-neutral-600">Department</dt>
+            <dd className="text-neutral-900">{department.name}</dd>
+            <dt className="text-neutral-600">Code</dt>
+            <dd className="font-semibold text-neutral-900">{department.code}</dd>
+            <dt className="text-neutral-600">Management (ELCOM)</dt>
+            <dd className="text-neutral-900">{department.management_name}</dd>
+            <dt className="text-neutral-600">Accepted matric numbers</dt>
+            <dd className="text-neutral-900">
               Must start with <span className="font-mono">{department.code}/</span>, e.g.{" "}
               <span className="font-mono">{department.code}/23U/2032</span>
             </dd>
@@ -43,7 +43,7 @@ export default function ElcomOverviewPage() {
         <Card
           title="Current election"
           actions={
-            <Link href="/elcom/elections" className="text-sm font-medium text-emerald-700 hover:underline">
+            <Link href="/elcom/elections" className="text-sm font-medium text-brand-700 hover:underline">
               All elections
             </Link>
           }
@@ -56,7 +56,7 @@ export default function ElcomOverviewPage() {
                 </Link>
                 <StatusBadge status={current.status} />
               </div>
-              <p className="text-slate-600">
+              <p className="text-neutral-600">
                 <VotingWindow opensAt={current.opens_at} closesAt={current.closes_at} />
               </p>
               <dl className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
@@ -67,9 +67,9 @@ export default function ElcomOverviewPage() {
               </dl>
             </div>
           ) : (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-neutral-600">
               No elections yet.{" "}
-              <Link href="/elcom/elections" className="font-medium text-emerald-700 hover:underline">
+              <Link href="/elcom/elections" className="font-medium text-brand-700 hover:underline">
                 Create your first election
               </Link>
               .
@@ -77,8 +77,8 @@ export default function ElcomOverviewPage() {
           )}
         </Card>
         <Card title="This account">
-          <p className="text-sm text-slate-600">
-            Signed in as <strong className="font-mono text-slate-900">{account.username}</strong>. Last
+          <p className="text-sm text-neutral-600">
+            Signed in as <strong className="font-mono text-neutral-900">{account.username}</strong>. Last
             sign-in {formatRelative(account.last_login_at)}. This login is shared by your committee: change
             the password whenever committee members hand over.
           </p>
@@ -91,8 +91,8 @@ export default function ElcomOverviewPage() {
 function MiniStat({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+      <dt className="text-xs text-neutral-600">{label}</dt>
+      <dd className="text-lg font-semibold tabular-nums text-neutral-900">{value}</dd>
     </div>
   );
 }

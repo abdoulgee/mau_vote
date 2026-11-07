@@ -79,7 +79,7 @@ export function CandidateEditor({
   const error = save.error ?? remove.error ?? removePhoto.error;
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-md bg-slate-50 p-4 sm:grid-cols-2" noValidate>
+    <form onSubmit={submit} className="grid gap-3 rounded-md bg-neutral-50 p-4 sm:grid-cols-2" noValidate>
       {error && (
         <div className="sm:col-span-2">
           <Alert tone="error">{errorMessage(error)}</Alert>

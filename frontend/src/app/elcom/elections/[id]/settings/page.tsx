@@ -189,11 +189,11 @@ function SettingsForm({ election }: { election: ElectionDetail }) {
       </fieldset>
 
       {!locked && (
-        <div className="sticky bottom-0 flex items-center gap-3 border-t border-slate-200 bg-slate-50/95 py-3">
+        <div className="sticky bottom-0 flex items-center gap-3 border-t border-neutral-200 bg-neutral-50/95 py-3">
           <Button type="submit" loading={save.isPending} disabled={!dirty}>
             Save settings
           </Button>
-          {dirty && <span className="text-sm text-slate-600">You have unsaved changes.</span>}
+          {dirty && <span className="text-sm text-neutral-600">You have unsaved changes.</span>}
         </div>
       )}
     </form>
@@ -217,19 +217,19 @@ function ModeOption({
   return (
     <label
       className={`flex cursor-pointer gap-3 rounded-lg p-4 ring-1 ${
-        selected ? "bg-emerald-50 ring-2 ring-emerald-600" : "bg-white ring-slate-200"
+        selected ? "bg-brand-100 ring-2 ring-neutral-950" : "bg-white ring-neutral-300"
       }`}
     >
       <input
         type="radio"
         name="voting-mode"
-        className="mt-1 accent-emerald-700"
+        className="mt-1 accent-brand-700"
         checked={selected}
         onChange={() => onSelect(value)}
       />
       <span>
-        <span className="block font-medium text-slate-900">{title}</span>
-        <span className="block text-sm text-slate-600">{text}</span>
+        <span className="block font-medium text-neutral-900">{title}</span>
+        <span className="block text-sm text-neutral-600">{text}</span>
       </span>
     </label>
   );

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { Alert, Button, Card, CopyField, Field, Input } from "@/components/ui";
+import { Alert, Button, Card, CopyField, Field, Input, buttonClass } from "@/components/ui";
 import { api, ApiError, errorMessage, type DepartmentCreatedOut } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
@@ -39,13 +39,13 @@ export function CreateDepartment({ onClose }: { onClose: () => void }) {
             use it once to choose their own password. It expires {formatDateTime(setup_link.expires_at)}.
           </Alert>
           <CopyField value={setup_link.link} label="Setup link" />
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-neutral-600">
             Login username: <strong className="font-mono">{department.account?.username}</strong>
           </p>
           <div className="flex gap-2">
             <Link
               href={`/admin/departments/${department.id}`}
-              className="inline-flex rounded-md bg-emerald-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              className={buttonClass()}
             >
               Open department
             </Link>

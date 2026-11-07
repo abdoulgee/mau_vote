@@ -25,10 +25,10 @@ export function StatusBadge({ status }: { status: ElectionStatus }) {
 }
 
 export function VotingWindow({ opensAt, closesAt }: { opensAt?: string | null; closesAt?: string | null }) {
-  if (!opensAt || !closesAt) return <span className="text-slate-500">Not scheduled</span>;
+  if (!opensAt || !closesAt) return <span className="text-neutral-600">Not scheduled</span>;
   return (
     <span>
-      {formatDateTime(opensAt)} – {formatDateTime(closesAt)} <span className="text-slate-500">(WAT)</span>
+      {formatDateTime(opensAt)} – {formatDateTime(closesAt)} <span className="text-neutral-600">(WAT)</span>
     </span>
   );
 }
@@ -48,7 +48,7 @@ export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?:
         width={size}
         height={size}
         unoptimized
-        className="shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+        className="shrink-0 rounded-full object-cover ring-1 ring-neutral-300/70"
         style={{ width: size, height: size }}
       />
     );
@@ -56,7 +56,7 @@ export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?:
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-800"
+      className="flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800"
       style={{ width: size, height: size, fontSize: size / 2.8 }}
     >
       {initials}
@@ -85,11 +85,11 @@ type BallotPosition = {
 function Manifesto({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mt-2 text-sm text-slate-700">
+    <div className="mt-2 text-sm text-neutral-700">
       {/* Plain text only — never rendered as HTML. */}
       <p className={open ? "whitespace-pre-line" : "line-clamp-2 whitespace-pre-line"}>{text}</p>
       {text.length > 140 && (
-        <button className="mt-1 text-xs font-medium text-emerald-700 hover:underline" onClick={() => setOpen(!open)}>
+        <button className="mt-1 text-xs font-medium text-brand-700 hover:underline" onClick={() => setOpen(!open)}>
           {open ? "Show less" : "Read manifesto"}
         </button>
       )}
@@ -100,33 +100,33 @@ function Manifesto({ text }: { text: string }) {
 /** Read-only ballot: positions and their candidates. */
 export function BallotView({ positions, showMatric = false }: { positions: BallotPosition[]; showMatric?: boolean }) {
   if (positions.length === 0) {
-    return <p className="text-sm text-slate-500">No positions yet.</p>;
+    return <p className="text-sm text-neutral-600">No positions yet.</p>;
   }
   return (
     <div className="space-y-6">
       {positions.map((position) => (
         <section key={position.id}>
-          <h3 className="text-base font-semibold text-slate-900">{position.title}</h3>
-          {position.description && <p className="text-sm text-slate-600">{position.description}</p>}
+          <h3 className="text-base font-semibold text-neutral-900">{position.title}</h3>
+          {position.description && <p className="text-sm text-neutral-600">{position.description}</p>}
           {position.max_selections > 1 && (
-            <p className="text-xs text-slate-500">{position.max_selections} seats</p>
+            <p className="text-xs text-neutral-600">{position.max_selections} seats</p>
           )}
           {position.candidates.length === 1 && position.max_selections === 1 && (
-            <p className="text-xs text-slate-500">Unopposed: voters choose Yes or No.</p>
+            <p className="text-xs text-neutral-600">Unopposed: voters choose Yes or No.</p>
           )}
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {position.candidates.map((candidate) => (
-              <li key={candidate.id} className="rounded-lg bg-white p-4 ring-1 ring-slate-200">
+              <li key={candidate.id} className="rounded-xl bg-white p-4 ring-1 ring-neutral-300/70">
                 <div className="flex items-center gap-3">
                   <Avatar name={candidate.full_name} photoUrl={candidate.photo_url} />
                   <div className="min-w-0">
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-neutral-900">
                       {candidate.full_name}
                       {candidate.ballot_name && (
-                        <span className="text-slate-500"> “{candidate.ballot_name}”</span>
+                        <span className="text-neutral-600"> “{candidate.ballot_name}”</span>
                       )}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-neutral-600">
                       {[candidate.level && `${candidate.level} level`, showMatric && candidate.matric]
                         .filter(Boolean)
                         .join(" · ")}

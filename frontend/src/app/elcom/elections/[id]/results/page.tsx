@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PrintButton, ResultsView } from "@/components/results-view";
-import { Alert, Button, Card, CopyField, Field, Loading, Textarea } from "@/components/ui";
+import { Alert, Button, Card, CopyField, Field, Loading, Textarea, buttonClass } from "@/components/ui";
 import { api, ApiError, errorMessage, type ElectionDetail, type ResultOut } from "@/lib/api";
 import { useElection, useRefreshElection } from "@/lib/elections";
 
@@ -90,7 +90,7 @@ export default function ElcomResultsPage() {
               <PrintButton />
               <a
               href={`/api/v1/elcom/elections/${id}/results/export`}
-              className="inline-flex rounded-md bg-white px-3.5 py-2 text-sm font-medium text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+              className={buttonClass("secondary")}
             >
                 Download CSV
               </a>

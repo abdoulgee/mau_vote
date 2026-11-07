@@ -9,11 +9,12 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "gen:api": "cd ../backend && PYTHONPATH=. .venv/bin/python scripts/export_openapi.py > ../frontend/openapi.json && cd ../frontend && openapi-typescript openapi.json -o src/lib/api-schema.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "screens": "playwright test screens"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.2",
-    "next": "16.4.0",
+    "next": "16.4.5",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -26,7 +27,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.5",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5"

@@ -3,7 +3,7 @@ COMPOSE ?= docker compose
 CONTAINER ?= $(shell command -v podman || command -v docker)
 PY := backend/.venv/bin/python
 
-.PHONY: run services services-down install migrate api worker web test e2e lint audit zap gen-api admin seed
+.PHONY: run services services-down install migrate api worker web test e2e lint audit zap lock gen-api admin seed
 
 run:                 ## Start API + worker + web app (python run.py)
 	python3 run.py
@@ -54,6 +54,14 @@ zap:                 ## OWASP ZAP passive baseline scan of the running app (pyth
 
 seed:                ## Demo election with 30 voters (codes in backend/demo-voting-codes.csv)
 	cd backend && .venv/bin/python -m app.cli seed-demo --voters 30
+
+lock:                ## Refresh frontend/package-lock.json after changing frontend dependencies
+	@# Older local npm versions drop optional entries (@emnapi/*) that npm ci in Docker and CI
+	@# requires, so the lock is regenerated with the npm in the node image.
+	tmp=$$(mktemp -d) && cp frontend/package.json frontend/package-lock.json $$tmp/ && \
+	$(CONTAINER) run --rm -v $$tmp:/work:Z -w /work docker.io/library/node:24-alpine \
+		npm install --package-lock-only --ignore-scripts --no-audit --no-fund && \
+	cp $$tmp/package-lock.json frontend/
 
 gen-api:             ## Regenerate frontend API types from the backend schema
 	cd frontend && npm run gen:api

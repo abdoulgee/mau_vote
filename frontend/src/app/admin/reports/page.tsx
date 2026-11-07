@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { StatusBadge } from "@/components/elections";
-import { Alert, Badge, Card, Loading, PageHeader } from "@/components/ui";
+import { Alert, Badge, Card, Loading, PageHeader, buttonClass } from "@/components/ui";
 import { api, errorMessage, type OversightRow, type ParticipationRow } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+
+const OVERSIGHT_COLUMNS = ["Registered", "Eligible", "Rejected", "Disputed", "Codes reissued", "Votes", "Failed codes"];
 
 export default function ReportsPage() {
   return (
@@ -36,11 +38,11 @@ function RegistryOversight() {
         ) : report.isError ? (
           <Alert tone="error">{errorMessage(report.error)}</Alert>
         ) : report.data.length === 0 ? (
-          <p className="text-sm text-slate-500">No elections yet.</p>
+          <p className="text-sm text-neutral-600">No elections yet.</p>
         ) : (
-          <div className="-mx-5 overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="-mx-4 overflow-x-auto sm:-mx-5">
+            <table className="stack-table min-w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-neutral-600">
                 <tr>
                   <th className="px-5 py-2 font-medium">Election</th>
                   <th className="px-3 py-2 text-right font-medium">Registered</th>
@@ -53,11 +55,11 @@ function RegistryOversight() {
                   <th className="px-5 py-2 font-medium">Attention</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {report.data.map((r) => (
                   <tr key={r.election_id} className="align-top">
-                    <td className="px-5 py-3">
-                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-emerald-800 hover:underline">
+                    <td data-primary className="px-5 py-3">
+                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-brand-800 hover:underline">
                         {r.department_code} — {r.title}
                       </Link>
                       <div className="mt-1">
@@ -65,13 +67,13 @@ function RegistryOversight() {
                       </div>
                     </td>
                     {[r.registered, r.eligible, r.rejected, r.disputed, r.codes_reissued, r.votes, r.failed_code_attempts].map((n, i) => (
-                      <td key={i} className="px-3 py-3 text-right tabular-nums">
+                      <td key={i} data-label={OVERSIGHT_COLUMNS[i]} className="px-3 py-3 text-right tabular-nums">
                         {n}
                       </td>
                     ))}
-                    <td className="px-5 py-3">
+                    <td data-label="Attention" className="px-5 py-3">
                       {r.flags.length === 0 ? (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-neutral-500">—</span>
                       ) : (
                         <ul className="space-y-1">
                           {r.flags.map((f) => (
@@ -105,12 +107,12 @@ function Participation() {
       ) : report.isError ? (
         <Alert tone="error">{errorMessage(report.error)}</Alert>
       ) : report.data.length === 0 ? (
-        <p className="text-sm text-slate-500">No election has been counted yet.</p>
+        <p className="text-sm text-neutral-600">No election has been counted yet.</p>
       ) : (
         <>
-          <div className="-mx-5 overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="-mx-4 overflow-x-auto sm:-mx-5">
+            <table className="stack-table min-w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-neutral-600">
                 <tr>
                   <th className="px-5 py-2 font-medium">Election</th>
                   <th className="px-3 py-2 font-medium">Closed</th>
@@ -119,19 +121,19 @@ function Participation() {
                   <th className="px-5 py-2 text-right font-medium">Turnout</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {report.data.map((r) => (
                   <tr key={r.election_id}>
-                    <td className="px-5 py-3">
-                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-emerald-800 hover:underline">
+                    <td data-primary className="px-5 py-3">
+                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-brand-800 hover:underline">
                         {r.department_code} — {r.title}
                       </Link>
-                      <span className="ml-2 text-xs text-slate-500">{r.voting_mode === "OPEN" ? "Open mode" : "Registry"}</span>
+                      <span className="ml-2 text-xs text-neutral-600">{r.voting_mode === "OPEN" ? "Open mode" : "Registry"}</span>
                     </td>
-                    <td className="px-3 py-3 text-slate-600">{r.closed_at ? formatDateTime(r.closed_at) : "—"}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{r.eligible ?? "—"}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{r.voted}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">{r.turnout_percent === null ? "—" : `${r.turnout_percent}%`}</td>
+                    <td data-label="Closed" className="px-3 py-3 text-neutral-600">{r.closed_at ? formatDateTime(r.closed_at) : "—"}</td>
+                    <td data-label="Eligible" className="px-3 py-3 text-right tabular-nums">{r.eligible ?? "—"}</td>
+                    <td data-label="Voted" className="px-3 py-3 text-right tabular-nums">{r.voted}</td>
+                    <td data-label="Turnout" className="px-5 py-3 text-right tabular-nums">{r.turnout_percent === null ? "—" : `${r.turnout_percent}%`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -139,7 +141,7 @@ function Participation() {
           </div>
           <a
             href="/api/v1/admin/reports/participation/export"
-            className="mt-4 inline-flex rounded-md bg-white px-3.5 py-2 text-sm font-medium text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+            className={buttonClass("secondary", "mt-4")}
           >
             Download CSV
           </a>

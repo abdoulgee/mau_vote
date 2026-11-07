@@ -42,10 +42,10 @@ export function ConfirmDialog({
       aria-labelledby="confirm-title"
     >
       <div className="space-y-4 p-6">
-        <h2 id="confirm-title" className="text-lg font-semibold text-slate-900">
+        <h2 id="confirm-title" className="text-lg font-semibold text-neutral-900">
           {title}
         </h2>
-        <div className="space-y-2 text-sm text-slate-700">{children}</div>
+        <div className="space-y-2 text-sm text-neutral-700">{children}</div>
         {error && <Alert tone="error">{error}</Alert>}
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose} disabled={loading}>

@@ -1,5 +1,43 @@
 @import "tailwindcss";
 
+/*
+ * MAU VOTE palette: #000000, #B2C8ED, #E4E4E4, #C8C8C8.
+ *
+ * brand   One hue scale built around #B2C8ED (brand-300). Light steps tint
+ *         selected and highlighted surfaces (black text on them); dark steps
+ *         carry links and focus rings, which need contrast on white.
+ *         brand-500 is the chart colour: #B2C8ED itself is 1.7:1 on white,
+ *         too faint for bars (checked with the dataviz palette validator).
+ * neutral Pure greys anchored on #E4E4E4 (neutral-200, the page) and
+ *         #C8C8C8 (neutral-300, borders), down to #000000 (neutral-950).
+ *         Secondary text uses neutral-600 so it stays above 4.5:1 on the page.
+ */
+@theme {
+  --color-brand-50: #f2f6fc;
+  --color-brand-100: #e2eaf9;
+  --color-brand-200: #cddbf4;
+  --color-brand-300: #b2c8ed;
+  --color-brand-400: #86a7df;
+  --color-brand-500: #5c86cc;
+  --color-brand-600: #3d67ae;
+  --color-brand-700: #2e508a;
+  --color-brand-800: #213c69;
+  --color-brand-900: #162a4b;
+  --color-brand-950: #0d1a30;
+
+  --color-neutral-50: #f7f7f7;
+  --color-neutral-100: #efefef;
+  --color-neutral-200: #e4e4e4;
+  --color-neutral-300: #c8c8c8;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+  --color-neutral-950: #000000;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -7,15 +45,87 @@
 
 :root {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-950);
+}
+
+/* Keyboard focus is always visible, in the brand's dark blue. */
+:focus-visible {
+  outline-color: var(--color-brand-600);
+}
+
+/*
+ * Data tables become stacked cards on phones: each row is a card, each cell
+ * shows its column name (data-label) on the left and its value on the right.
+ *   data-primary  the row's title cell: full width, no label
+ *   data-actions  the row's buttons: full width, wrapping
+ * Unlayered on purpose, so it overrides the cells' padding utilities.
+ */
+@media (max-width: 639.98px) {
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr {
+    display: block;
+    width: 100%;
+  }
+  .stack-table tr {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+  }
+  .stack-table tbody > tr + tr {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+  .stack-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    flex: none;
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--color-neutral-600);
+  }
+  .stack-table td:not([data-label])::before {
+    content: none;
+  }
+  .stack-table td[data-primary] {
+    order: -1;
+    display: block;
+    padding-bottom: 0.35rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  .stack-table td[data-actions] {
+    order: 1;
+    display: block;
+    padding-top: 0.5rem;
+    text-align: left;
+  }
+  .stack-table td[data-actions] > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .stack-table td:empty {
+    display: none;
+  }
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(0 0 0 / 0.5);
 }
 
 @media print {

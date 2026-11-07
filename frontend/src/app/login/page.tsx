@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoginForm } from "./login-form";
+import { Wordmark } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -10,14 +11,14 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <Link href="/" className="text-sm font-semibold text-emerald-800">
-          MAU VOTE
+        <Link href="/" aria-label="MAU VOTE home">
+          <Wordmark />
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-neutral-900">Sign in</h1>
+        <p className="mt-1 text-sm text-neutral-600">
           For the System Administrator and department ELCOM accounts. Students do not sign in.
         </p>
-        <div className="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-neutral-300/70">
           <Suspense>
             <LoginForm />
           </Suspense>

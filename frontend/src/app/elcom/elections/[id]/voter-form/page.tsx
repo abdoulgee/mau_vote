@@ -261,21 +261,21 @@ function Builder({
                       <Input id="f-closes" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
                     </Field>
                   </div>
-                  <label className="flex items-start gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="mt-0.5 size-4 accent-emerald-700" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />
+                  <label className="flex items-start gap-2 text-sm text-neutral-700">
+                    <input type="checkbox" className="mt-0.5 size-4 accent-brand-700" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />
                     <span>
                       Approve valid registrations automatically.{" "}
-                      <span className="text-slate-500">
+                      <span className="text-neutral-600">
                         Off by default: reviewing each registration helps catch fake or duplicate entries, because the platform cannot check
                         the university&apos;s student records.
                       </span>
                     </span>
                   </label>
-                  <label className="flex items-start gap-2 text-sm text-slate-700">
-                    <input type="checkbox" className="mt-0.5 size-4 accent-emerald-700" checked={publicRegister} onChange={(e) => setPublicRegister(e.target.checked)} />
+                  <label className="flex items-start gap-2 text-sm text-neutral-700">
+                    <input type="checkbox" className="mt-0.5 size-4 accent-brand-700" checked={publicRegister} onChange={(e) => setPublicRegister(e.target.checked)} />
                     <span>
                       Publish the list of approved matric numbers (no names) until voting starts.{" "}
-                      <span className="text-slate-500">Lets students spot fake registrations and object before the vote.</span>
+                      <span className="text-neutral-600">Lets students spot fake registrations and object before the vote.</span>
                     </span>
                   </label>
                 </>
@@ -286,10 +286,10 @@ function Builder({
           <Card title="Fields" description="Matric number and full name are always asked. Add what else your department needs.">
             <ol className="space-y-4">
               {fields.map((f, index) => (
-                <li key={f.uid} className="rounded-lg p-4 ring-1 ring-slate-200">
+                <li key={f.uid} className="rounded-lg p-4 ring-1 ring-neutral-300/70">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-slate-900">
-                      {f.label || "New field"} <span className="text-slate-500">· {TYPE_LABELS[f.field_type]}</span>
+                    <span className="text-sm font-medium text-neutral-900">
+                      {f.label || "New field"} <span className="text-neutral-600">· {TYPE_LABELS[f.field_type]}</span>
                       {f.system && <Badge tone="gray">required by the platform</Badge>}
                     </span>
                     {!f.system && (
@@ -356,21 +356,21 @@ function Builder({
                       </div>
                     )}
                     {!f.system && (
-                      <div className="flex flex-wrap gap-4 text-sm text-slate-700 sm:col-span-2">
+                      <div className="flex flex-wrap gap-4 text-sm text-neutral-700 sm:col-span-2">
                         <label className="flex items-center gap-2">
-                          <input type="checkbox" className="accent-emerald-700" checked={f.required} onChange={(e) => update(f.uid, { required: e.target.checked })} />
+                          <input type="checkbox" className="accent-brand-700" checked={f.required} onChange={(e) => update(f.uid, { required: e.target.checked })} />
                           Required
                         </label>
                         <label className="flex items-center gap-2">
                           <input
                             type="checkbox"
-                            className="accent-emerald-700"
+                            className="accent-brand-700"
                             checked={f.is_sensitive ?? ["PHONE", "EMAIL"].includes(f.field_type)}
                             onChange={(e) => update(f.uid, { is_sensitive: e.target.checked })}
                           />
                           Private (hidden in lists and exports unless revealed)
                         </label>
-                        <span className="text-xs text-slate-400">key: {f.field_key || "—"}</span>
+                        <span className="text-xs text-neutral-500">key: {f.field_key || "—"}</span>
                       </div>
                     )}
                   </div>
@@ -388,13 +388,13 @@ function Builder({
               <Button type="button" variant="secondary" onClick={addField}>
                 Add field
               </Button>
-              <span className="text-xs text-slate-500">Tip: a field with the key “level” is used to filter voters by level.</span>
+              <span className="text-xs text-neutral-600">Tip: a field with the key “level” is used to filter voters by level.</span>
             </div>
           </Card>
         </fieldset>
 
         {editable && (
-          <div className="sticky bottom-0 border-t border-slate-200 bg-slate-50/95 py-3">
+          <div className="sticky bottom-0 border-t border-neutral-200 bg-neutral-50/95 py-3">
             <Button type="submit" loading={save.isPending}>
               Save form
             </Button>

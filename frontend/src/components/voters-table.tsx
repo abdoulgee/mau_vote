@@ -84,7 +84,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           body: (
             <>
               <p>Give this code to the student in person. It is shown only once; their old code no longer works.</p>
-              <p className="mt-3 rounded-md bg-slate-100 p-3 text-center font-mono text-2xl tracking-widest">{data.voting_code}</p>
+              <p className="mt-3 rounded-md bg-neutral-100 p-3 text-center font-mono text-2xl tracking-widest">{data.voting_code}</p>
             </>
           ),
         });
@@ -95,7 +95,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
             <dl className="grid grid-cols-[8rem_1fr] gap-2 text-sm">
               {Object.entries(data.answers).map(([key, value]) => (
                 <div key={key} className="contents">
-                  <dt className="text-slate-500">{key}</dt>
+                  <dt className="text-neutral-600">{key}</dt>
                   <dd>{Array.isArray(value) ? value.join(", ") : String(value)}</dd>
                 </div>
               ))}
@@ -136,9 +136,9 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           setFilter(active ? { status: "", voted: "", disputed: "" } : { status: "", voted: "", disputed: "", ...next });
           setPage(1);
         }}
-        className={`rounded-lg px-3 py-2 text-left ring-1 ${active ? "bg-emerald-50 ring-emerald-500" : "bg-white ring-slate-200 hover:ring-slate-300"}`}
+        className={`rounded-lg px-3 py-2 text-left ring-1 ${active ? "bg-brand-100 ring-neutral-950" : "bg-white ring-neutral-300/70 hover:ring-neutral-400"}`}
       >
-        <span className="block text-xs text-slate-500">{label}</span>
+        <span className="block text-xs text-neutral-600">{label}</span>
         <span className="block text-lg font-semibold tabular-nums">{value ?? "—"}</span>
       </button>
     );
@@ -216,19 +216,19 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
         ) : voters.isError ? (
           <Alert tone="error">{errorMessage(voters.error)}</Alert>
         ) : voters.data.items.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500">No registrations match.</p>
+          <p className="py-6 text-sm text-neutral-600">No registrations match.</p>
         ) : (
           <>
-            <div className="-mx-5 overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="stack-table min-w-full text-left text-sm">
+                <thead className="text-xs uppercase tracking-wide text-neutral-600">
                   <tr>
                     {canReview && (
                       <th className="px-5 py-2">
                         <input
                           type="checkbox"
                           aria-label="Select all on this page"
-                          className="accent-emerald-700"
+                          className="size-5 accent-neutral-950 sm:size-4"
                           checked={voters.data.items.every((v) => selected.has(v.id))}
                           onChange={(e) =>
                             setSelected(e.target.checked ? new Set(voters.data.items.map((v) => v.id)) : new Set())
@@ -244,15 +244,15 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
                     <th className="px-3 py-2 font-medium" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-neutral-100">
                   {voters.data.items.map((v) => (
-                    <tr key={v.id} className="align-top hover:bg-slate-50">
+                    <tr key={v.id} className="align-top hover:bg-neutral-50">
                       {canReview && (
-                        <td className="px-5 py-2.5">
+                        <td data-label="Select" className="px-5 py-2.5">
                           <input
                             type="checkbox"
                             aria-label={`Select ${v.full_name}`}
-                            className="accent-emerald-700"
+                            className="size-5 accent-neutral-950 sm:size-4"
                             checked={selected.has(v.id)}
                             onChange={(e) => {
                               const next = new Set(selected);
@@ -263,19 +263,21 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
                           />
                         </td>
                       )}
-                      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{v.matric}</td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="Matric" className="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{v.matric}</td>
+                      <td data-primary className="px-3 py-2.5">
                         {v.full_name}
                         {v.rejection_reason && <span className="block text-xs text-red-700">{v.rejection_reason}</span>}
                         {v.disputed && <span className="block text-xs text-amber-700">Disputed: {v.dispute_reason}</span>}
                       </td>
-                      <td className="px-3 py-2.5">{v.level ?? "—"}</td>
-                      <td className="space-x-1 whitespace-nowrap px-3 py-2.5">
-                        <Badge tone={STATUS_TONE[v.status]}>{v.status.toLowerCase()}</Badge>
-                        {v.voted && <Badge tone="blue">voted</Badge>}
+                      <td data-label="Level" className="px-3 py-2.5">{v.level ?? "—"}</td>
+                      <td data-label="Status" className="whitespace-nowrap px-3 py-2.5">
+                        <span className="inline-flex flex-wrap justify-end gap-1">
+                          <Badge tone={STATUS_TONE[v.status]}>{v.status.toLowerCase()}</Badge>
+                          {v.voted && <Badge tone="blue">voted</Badge>}
+                        </span>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-600">{formatDateTime(v.created_at)}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                      <td data-label="Registered" className="whitespace-nowrap px-3 py-2.5 text-neutral-600">{formatDateTime(v.created_at)}</td>
+                      <td data-actions className="whitespace-nowrap px-3 py-2.5 text-right">
                         <div className="flex justify-end gap-1">
                           {canReview && v.status === "PENDING" && (
                             <Button variant="secondary" onClick={() => start("approve", v)} loading={act.isPending && act.variables?.voter?.id === v.id}>
@@ -330,7 +332,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           )}
           {pending.action === "export" && (
             <label className="flex items-center gap-2">
-              <input type="checkbox" className="accent-emerald-700" checked={includeSensitive} onChange={(e) => setIncludeSensitive(e.target.checked)} />
+              <input type="checkbox" className="size-5 accent-neutral-950 sm:size-4" checked={includeSensitive} onChange={(e) => setIncludeSensitive(e.target.checked)} />
               Include phone numbers and emails
             </label>
           )}

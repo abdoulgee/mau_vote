@@ -217,7 +217,7 @@ function PositionCard({
         />
       )}
 
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-neutral-100">
         {position.candidates.map((candidate) =>
           editingCandidate === candidate.id ? (
             <li key={candidate.id} className="py-3">
@@ -233,11 +233,11 @@ function PositionCard({
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={candidate.full_name} photoUrl={candidate.photo_url} size={44} />
                 <div className="min-w-0">
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-neutral-900">
                     {candidate.full_name}
-                    {candidate.ballot_name && <span className="text-slate-500"> “{candidate.ballot_name}”</span>}
+                    {candidate.ballot_name && <span className="text-neutral-600"> “{candidate.ballot_name}”</span>}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-neutral-600">
                     {[candidate.matric, candidate.level && `${candidate.level} level`, !candidate.photo_url && "no photo"]
                       .filter(Boolean)
                       .join(" · ")}
@@ -252,7 +252,7 @@ function PositionCard({
         )}
       </ul>
       {position.candidates.length === 0 && !adding && (
-        <p className="py-2 text-sm text-slate-500">No candidates yet.</p>
+        <p className="py-2 text-sm text-neutral-600">No candidates yet.</p>
       )}
       <div className="pt-3">
         {adding ? (
@@ -283,7 +283,7 @@ function EditPosition({
   const [abstain, setAbstain] = useState(position.allow_abstain);
   return (
     <form
-      className="mb-4 grid gap-3 rounded-md bg-slate-50 p-4 sm:grid-cols-[1fr_7rem]"
+      className="mb-4 grid gap-3 rounded-md bg-neutral-50 p-4 sm:grid-cols-[1fr_7rem]"
       onSubmit={(event) => {
         event.preventDefault();
         onSave({ title, max_selections: Number(seats), allow_abstain: abstain });
@@ -302,10 +302,10 @@ function EditPosition({
           onChange={(e) => setSeats(e.target.value)}
         />
       </Field>
-      <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
+      <label className="flex items-center gap-2 text-sm text-neutral-700 sm:col-span-2">
         <input
           type="checkbox"
-          className="size-4 accent-emerald-700"
+          className="size-4 accent-brand-700"
           checked={abstain}
           onChange={(e) => setAbstain(e.target.checked)}
         />

@@ -37,7 +37,7 @@ export function TurnoutCard({ area, electionId, status }: { area: "elcom" | "adm
         area === "elcom" && (
           <a
             href={`/api/v1/elcom/elections/${electionId}/reports/turnout`}
-            className="text-sm font-medium text-emerald-700 hover:underline"
+            className="text-sm font-medium text-brand-700 hover:underline"
           >
             Download CSV
           </a>
@@ -46,42 +46,42 @@ export function TurnoutCard({ area, electionId, status }: { area: "elcom" | "adm
     >
       <div className="flex flex-wrap items-end gap-6">
         <div>
-          <p className="text-sm text-slate-500">Votes cast</p>
+          <p className="text-sm text-neutral-600">Votes cast</p>
           <p className="text-3xl font-semibold tabular-nums">{t.voted}</p>
         </div>
         {t.eligible !== null && (
           <div>
-            <p className="text-sm text-slate-500">Eligible voters</p>
+            <p className="text-sm text-neutral-600">Eligible voters</p>
             <p className="text-3xl font-semibold tabular-nums">{t.eligible}</p>
           </div>
         )}
         {t.turnout_percent !== null && (
           <div>
-            <p className="text-sm text-slate-500">Turnout</p>
+            <p className="text-sm text-neutral-600">Turnout</p>
             <p className="text-3xl font-semibold tabular-nums">{t.turnout_percent}%</p>
           </div>
         )}
       </div>
       {t.turnout_percent !== null && (
         <div
-          className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200"
+          className="mt-4 h-2 overflow-hidden rounded-full bg-neutral-200"
           role="meter"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={t.turnout_percent}
           aria-label="Turnout"
         >
-          <div className="h-full bg-emerald-600" style={{ width: `${Math.min(t.turnout_percent, 100)}%` }} />
+          <div className="h-full rounded-r-full bg-brand-500" style={{ width: `${Math.min(t.turnout_percent, 100)}%` }} />
         </div>
       )}
       {t.voting_mode === "OPEN" && (
-        <p className="mt-3 text-xs text-slate-500">Open voting has no fixed list of voters, so turnout cannot be shown as a percentage.</p>
+        <p className="mt-3 text-xs text-neutral-600">Open voting has no fixed list of voters, so turnout cannot be shown as a percentage.</p>
       )}
 
       {rejections.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-sm font-medium text-slate-900">Refused attempts</h3>
-          <ul className="mt-2 space-y-1 text-sm text-slate-700">
+          <h3 className="text-sm font-medium text-neutral-900">Refused attempts</h3>
+          <ul className="mt-2 space-y-1 text-sm text-neutral-700">
             {rejections.map(([reason, count]) => (
               <li key={reason} className="flex justify-between">
                 <span>{REASON_LABELS[reason] ?? reason}</span>
@@ -94,12 +94,12 @@ export function TurnoutCard({ area, electionId, status }: { area: "elcom" | "adm
 
       {t.timeline.length > 0 && (
         <details className="mt-5 text-sm">
-          <summary className="cursor-pointer font-medium text-slate-900">Turnout over time</summary>
+          <summary className="cursor-pointer font-medium text-neutral-900">Turnout over time</summary>
           <table className="mt-2 w-full text-left">
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-100">
               {t.timeline.map((point) => (
                 <tr key={point.taken_at}>
-                  <td className="py-1 text-slate-600">{formatDateTime(point.taken_at)}</td>
+                  <td className="py-1 text-neutral-600">{formatDateTime(point.taken_at)}</td>
                   <td className="py-1 text-right tabular-nums">{point.voted}</td>
                 </tr>
               ))}

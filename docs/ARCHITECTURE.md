@@ -1484,3 +1484,27 @@ Public pages loaded in headless Chrome with no CSP violations. `backup.sh` and
 `restore-drill.sh` ran against the stack (with `age` stubbed); the drill passed.
 The runtime role was confirmed insert-only on ballots, ballot choices, audit logs and result
 entries.
+
+### Visual design and mobile pass (2026-11-07)
+
+- **Palette.** `#000000`, `#B2C8ED`, `#E4E4E4` and `#C8C8C8`, defined once as theme tokens in
+  `frontend/src/app/globals.css`.
+  - `brand-*` is a single blue hue built around `#B2C8ED` (brand-300).
+  - `neutral-*` is pure grey: the page is `#E4E4E4`, borders `#C8C8C8`, text and primary
+    buttons black.
+  - Red and amber are kept only for errors, warnings and destructive actions.
+  - Chart marks (result bars, turnout meters) use brand-500 `#5C86CC`: `#B2C8ED` is 1.7:1 on
+    white, below the 3:1 needed for a visible mark (checked with the dataviz palette validator).
+- **Phones first.**
+  - Form fields use 16px text below the `sm` breakpoint, so iOS does not zoom on focus.
+  - Buttons and navigation items are at least 44px tall on phones.
+  - Every data table carries `stack-table`, and becomes labelled cards below `sm` instead of
+    scrolling sideways. Before this, the admin dashboard was wider than a phone screen.
+  - The header stays at the top, and the menu has a backdrop and a close icon.
+  - The election tab bar scrolls with an edge fade and keeps the current tab in view.
+  - The public election page pins "Vote now" or "View results" to the bottom of the screen.
+- **Next.js 16.4.0 → 16.4.5** for a critical advisory, GHSA-2464-fhr4-w9xw: remote code
+  execution in the image optimisation API. `make lock` regenerates `package-lock.json` with the
+  container's npm, because the local npm drops optional `@emnapi/*` entries.
+- `npm run screens` (Playwright, skipped in normal runs) screenshots every page at phone or
+  desktop width for visual review.
