@@ -38,16 +38,16 @@ export function ConfirmDialog({
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg p-0 shadow-xl"
+      className="m-auto w-[min(30rem,calc(100%-2rem))] rounded-3xl bg-surface p-0 shadow-float"
       aria-labelledby="confirm-title"
     >
-      <div className="space-y-4 p-6">
-        <h2 id="confirm-title" className="text-lg font-semibold text-neutral-900">
+      <div className="space-y-4 p-5 sm:p-6">
+        <h2 id="confirm-title" className="text-lg font-medium text-neutral-950">
           {title}
         </h2>
         <div className="space-y-2 text-sm text-neutral-700">{children}</div>
         {error && <Alert tone="error">{error}</Alert>}
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose} disabled={loading}>
             Cancel
           </Button>

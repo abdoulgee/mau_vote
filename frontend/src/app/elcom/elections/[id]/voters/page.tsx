@@ -42,7 +42,7 @@ function LevelStats({ electionId }: { electionId: string }) {
     <Card title="By level">
       <div className="-mx-4 overflow-x-auto sm:-mx-5">
         <table className="stack-table min-w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-neutral-600">
+          <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
             <tr>
               <th className="px-5 py-2 font-medium">Level</th>
               <th className="px-3 py-2 text-right font-medium">Registered</th>
@@ -52,7 +52,7 @@ function LevelStats({ electionId }: { electionId: string }) {
               <th className="px-5 py-2 text-right font-medium">Turnout</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody className="divide-y divide-neutral-950/[0.06]">
             {levels.map((row) => (
               <tr key={row.level ?? "none"}>
                 <td data-primary className="px-5 py-2.5">{row.level ? `${row.level} level` : "Level not given"}</td>

@@ -5,13 +5,13 @@
  */
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden className={`animate-pulse rounded-xl bg-neutral-200/80 ${className}`} />;
+  return <div aria-hidden className={`animate-pulse rounded-lg bg-neutral-950/[0.06] ${className}`} />;
 }
 
 function CardSkeleton({ lines = 3 }: { lines?: number }) {
   const widths = ["w-11/12", "w-4/5", "w-2/3", "w-3/4", "w-1/2"];
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+    <div className="rounded-3xl bg-surface p-4 shadow-card sm:p-5">
       <Skeleton className="h-5 w-1/3" />
       <div className="mt-4 space-y-3">
         {Array.from({ length: lines }, (_, i) => (
@@ -41,30 +41,24 @@ export function PageSkeleton({ label = "Loading page…" }: { label?: string }) 
   );
 }
 
-/** Greeting, dark summary card and quick-action tiles (the two dashboards). */
+/** Title, the main card with its figures, then a card (the two dashboards). */
 export function DashboardSkeleton() {
   return (
-    <div role="status" aria-live="polite" className="space-y-5">
+    <div role="status" aria-live="polite" className="space-y-6">
       <Status label="Loading dashboard…" />
-      <div className="flex items-center justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-8 w-48" />
-        </div>
-        <Skeleton className="size-14 rounded-2xl" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-56 max-w-full" />
       </div>
-      <div className="animate-pulse rounded-3xl bg-neutral-300/70 p-5">
-        <div className="h-5 w-1/2 rounded-lg bg-neutral-200/60" />
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="rounded-3xl bg-surface p-4 shadow-card sm:p-5">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="mt-3 h-6 w-2/3" />
+        <Skeleton className="mt-6 h-2 w-full rounded-full" />
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-16 rounded-2xl bg-neutral-200/50" />
+            <Skeleton key={i} className="h-12" />
           ))}
         </div>
-      </div>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-20 rounded-2xl" />
-        ))}
       </div>
       <CardSkeleton lines={3} />
     </div>
@@ -82,24 +76,24 @@ export function TabSkeleton() {
   );
 }
 
-/** Public election page: logo row, blue header card, candidate cards. */
+/** Public election page: logo row, title block, candidate list. */
 export function PublicElectionSkeleton() {
   return (
     <div role="status" aria-live="polite">
       <Status label="Loading election…" />
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-8 w-36" />
+      <div className="flex h-10 items-center justify-between">
+        <Skeleton className="h-7 w-32" />
         <Skeleton className="h-4 w-24" />
       </div>
-      <div className="mt-5 animate-pulse rounded-3xl bg-brand-200 p-5 sm:p-7">
-        <div className="h-4 w-2/3 rounded-lg bg-white/50" />
-        <div className="mt-3 h-7 w-4/5 rounded-lg bg-white/60" />
-        <div className="mt-5 h-5 w-1/2 rounded-full bg-white/40" />
+      <div className="mt-10 space-y-3">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-9 w-4/5" />
+        <Skeleton className="h-4 w-1/2" />
       </div>
-      <div className="mt-8 space-y-3">
+      <div className="mt-8 divide-y divide-neutral-950/[0.06] rounded-3xl bg-surface shadow-card">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
-            <Skeleton className="size-14 rounded-full" />
+          <div key={i} className="flex items-center gap-3 p-4">
+            <Skeleton className="size-11 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-3 w-1/4" />

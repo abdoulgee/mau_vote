@@ -109,7 +109,7 @@ export function SessionsCard({ shared = false }: { shared?: boolean }) {
       ) : sessions.isError ? (
         <Alert tone="error">{errorMessage(sessions.error)}</Alert>
       ) : (
-        <ul className="divide-y divide-neutral-100">
+        <ul className="divide-y divide-neutral-950/[0.06]">
           {sessions.data.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>

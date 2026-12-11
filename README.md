@@ -1,6 +1,6 @@
 # MAU VOTE
 
-Departmental e-voting for Modibbo Adama University. Each department's management body (for
+Departmental e-voting for Modibbo Adama University Yola. Each department's management body (for
 example NAITS for Information Technology) runs its own elections as the ELCOM. A single System
 Administrator manages departments and their accounts. Students need no account: they register
 with a form (or simply vote in open mode) and vote from their phone.

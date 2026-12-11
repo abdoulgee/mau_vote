@@ -29,6 +29,10 @@ export function proxy(request: NextRequest) {
 
 function contentSecurityPolicy(nonce: string): string {
   const dev = process.env.NODE_ENV === "development";
+  // `python run.py --fast` serves a production build over plain http (also to
+  // phones on the LAN), where upgrading requests to https would break every
+  // stylesheet and script. Real deployments sit behind TLS and keep it.
+  const plainHttp = dev || process.env.MV_LOCAL_HTTP === "1";
   // Turnstile (D14a) is only contacted when a site key is configured.
   const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
   return [
@@ -45,7 +49,7 @@ function contentSecurityPolicy(nonce: string): string {
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    ...(dev ? [] : ["upgrade-insecure-requests"]),
+    ...(plainHttp ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 

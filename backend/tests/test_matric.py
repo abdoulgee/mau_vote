@@ -10,7 +10,7 @@ from app.core.matric import (
 
 # Real samples supplied at architecture approval.
 SAMPLES = [
-    ("IFT/23U/2032", "IFT"),
+    ("IFT/23U/1234", "IFT"),
     ("CSC/24U/1821", "CSC"),
     ("ACC/20D/1992", "ACC"),
     ("AGR/23U/21U/4174", "AGR"),
@@ -27,19 +27,19 @@ def test_default_pattern_accepts_real_samples(matric: str, dept: str) -> None:
 @pytest.mark.parametrize(
     "raw",
     [
-        " ift/23u/2032 ",
-        "IFT / 23U / 2032",
-        "IFT\\23U\\2032",
-        "ift|23u|2032",
-        "IFT-23U-2032",
-        "IFT.23U.2032",
-        "IFT//23U///2032",
-        "/IFT/23U/2032/",
-        "ＩＦＴ/２３Ｕ/２０３２",  # full-width characters (NFKC)
+        " ift/23u/1234 ",
+        "IFT / 23U / 1234",
+        "IFT\\23U\\1234",
+        "ift|23u|1234",
+        "IFT-23U-1234",
+        "IFT.23U.1234",
+        "IFT//23U///1234",
+        "/IFT/23U/1234/",
+        "ＩＦＴ/２３Ｕ/１２３４",  # full-width characters (NFKC)
     ],
 )
 def test_normalization_variants(raw: str) -> None:
-    assert normalize_matric(raw) == "IFT/23U/2032"
+    assert normalize_matric(raw) == "IFT/23U/1234"
 
 
 def test_normalization_is_idempotent() -> None:
@@ -49,17 +49,17 @@ def test_normalization_is_idempotent() -> None:
 
 
 def test_hyphen_can_be_kept_inside_segments() -> None:
-    assert normalize_matric("IFT/23-U/2032", hyphen_is_separator=False) == "IFT/23-U/2032"
+    assert normalize_matric("IFT/23-U/1234", hyphen_is_separator=False) == "IFT/23-U/1234"
 
 
 def test_wrong_department_is_rejected() -> None:
     with pytest.raises(AppError) as exc:
-        parse_matric("CSC/23U/2032", accepted_codes=["IFT"])
+        parse_matric("CSC/23U/1234", accepted_codes=["IFT"])
     assert exc.value.code == "WRONG_DEPARTMENT"
 
 
 def test_department_alias_is_accepted() -> None:
-    assert parse_matric("INT/23U/2032", accepted_codes=["IFT", "INT"]).dept == "INT"
+    assert parse_matric("INT/23U/1234", accepted_codes=["IFT", "INT"]).dept == "INT"
 
 
 @pytest.mark.parametrize(
@@ -67,13 +67,13 @@ def test_department_alias_is_accepted() -> None:
     [
         "",
         "IFT",
-        "IFT/2032",
+        "IFT/1234",
         "IFT/23U",
-        "IFT/23U/21U/20U/2032",
-        "IFT/U23/2032",
-        "123/23U/2032",
+        "IFT/23U/21U/20U/1234",
+        "IFT/U23/1234",
+        "123/23U/1234",
         "IFT/23U/20",
-        "IFT/23U/2032X",
+        "IFT/23U/1234X",
         "x" * 200,
     ],
 )

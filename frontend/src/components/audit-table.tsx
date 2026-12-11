@@ -34,7 +34,7 @@ export function AuditTable({
   return (
     <div className="-mx-4 overflow-x-auto sm:-mx-5">
       <table className="stack-table min-w-full text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-neutral-600">
+        <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
           <tr>
             <th className="px-5 py-2 font-medium">When</th>
             <th className="px-5 py-2 font-medium">Action</th>
@@ -44,7 +44,7 @@ export function AuditTable({
             <th className="px-5 py-2 font-medium">Details</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100">
+        <tbody className="divide-y divide-neutral-950/[0.06]">
           {entries.map((entry) => (
             <tr key={entry.id} className="align-top">
               <td data-label="When" className="whitespace-nowrap px-5 py-2.5 text-neutral-600">{formatDateTime(entry.occurred_at)}</td>

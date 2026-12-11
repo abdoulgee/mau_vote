@@ -4,19 +4,20 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { BallotView, StatusBadge, VotingWindow } from "@/components/elections";
+import { BallotView, StatusLabel, VotingWindow } from "@/components/elections";
+import { Icon } from "@/components/icons";
 import { Alert, Wordmark, buttonClass } from "@/components/ui";
 import { api, ApiError, type PublicElectionDetail, type PublicFormOut } from "@/lib/api";
 import { PublicElectionSkeleton } from "@/components/skeletons";
 
 const STATUS_MESSAGE: Record<string, string> = {
-  SCHEDULED: "Voting has not started yet.",
-  OPEN: "Voting is open.",
+  SCHEDULED: "Voting has not started yet",
+  OPEN: "Voting is open",
   CLOSED: "Voting has closed. Results will be published after the ELCOM verifies them.",
   RESULTS_PENDING: "Voting has closed. Results are being prepared.",
-  RESULTS_VERIFIED: "Results have been verified and will be published shortly.",
-  PUBLISHED: "Results have been published.",
-  CANCELLED: "This election was cancelled.",
+  RESULTS_VERIFIED: "Results are verified and will be published shortly",
+  PUBLISHED: "Results are published",
+  CANCELLED: "This election was cancelled",
 };
 
 export function PublicElection() {
@@ -47,51 +48,73 @@ export function PublicElection() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/" aria-label="MAU VOTE: all elections">
+      <div className="flex h-12 items-center justify-between gap-3">
+        <Link href="/" aria-label="MAU VOTE: all elections" className="rounded-md">
           <Wordmark />
         </Link>
-        <Link href={`/history/${e.department_code}`} className="text-sm font-medium text-brand-500 hover:underline">
+        <Link
+          href={`/history/${e.department_code}`}
+          className={buttonClass("secondary", "min-h-10 px-4 sm:min-h-10")}
+        >
           Past elections
         </Link>
       </div>
-      {/* Feature card in the reference style: the election at a glance, on royal blue. */}
-      <section className="relative mt-5 overflow-hidden rounded-3xl bg-brand-500 p-5 text-white sm:p-7">
-        <span aria-hidden className="absolute -top-16 -right-12 size-48 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute -right-6 -bottom-20 size-40 rounded-full bg-white/[0.07]" />
-        <p className="relative text-sm font-medium text-brand-100">
-          {e.department_name} ({e.department_code}) · {e.management_name} ELCOM
-        </p>
-        <h1 className="relative mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{e.title}</h1>
-        <p className="relative mt-2 text-sm text-brand-100">
-          <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
-        </p>
-        <div className="relative mt-5 flex flex-wrap items-center gap-2 text-sm">
-          <StatusBadge status={e.status} />
-          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
-            {e.positions.length} {e.positions.length === 1 ? "position" : "positions"}
+
+      {/* The election at a glance: the electric-blue hero card (PingPoll). */}
+      <header className="mt-6 animate-rise rounded-[32px] bg-brand-500 p-5 text-white sm:mt-8 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-xs font-semibold">
+            <span className="grid h-6 min-w-6 place-items-center rounded-full bg-volt px-1.5 font-display text-[0.625rem] text-ink">
+              {e.department_code}
+            </span>
+            {e.management_name} ELCOM
           </span>
-          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
-            {candidateCount} {candidateCount === 1 ? "candidate" : "candidates"}
-          </span>
+          {e.status === "OPEN" ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-volt px-2.5 py-1 text-xs leading-none font-semibold text-ink">
+              <span className="size-1.5 rounded-full bg-ink" />
+              Voting open
+            </span>
+          ) : (
+            <span className="rounded-full bg-white px-2.5 py-1 text-xs leading-none font-semibold text-ink">
+              <StatusLabel status={e.status} />
+            </span>
+          )}
         </div>
-      </section>
-      {e.description && <p className="mt-4 whitespace-pre-line text-neutral-700">{e.description}</p>}
+        <h1 className="mt-8 font-display text-[2rem] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[2.75rem]">{e.title}</h1>
+        <p className="mt-2 text-white/75">{e.department_name}</p>
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_2fr]">
+          <div className="rounded-3xl bg-white/12 px-4 py-3">
+            <p className="text-xs font-medium text-white/70">Positions</p>
+            <p className="mt-1 font-display text-2xl leading-none font-semibold tabular-nums">{e.positions.length}</p>
+          </div>
+          <div className="rounded-3xl bg-white/12 px-4 py-3">
+            <p className="text-xs font-medium text-white/70">Candidates</p>
+            <p className="mt-1 font-display text-2xl leading-none font-semibold tabular-nums">{candidateCount}</p>
+          </div>
+          <div className="col-span-2 rounded-3xl bg-white/12 px-4 py-3 sm:col-span-1">
+            <p className="text-xs font-medium text-white/70">Voting</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums">
+              <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
+            </p>
+          </div>
+        </div>
+        {cta && (
+          <Link href={cta.href} className={buttonClass("light", "mt-6 hidden w-full text-base sm:flex sm:min-h-14 sm:text-base")}>
+            {cta.label}
+            <Icon name="arrow" className="size-[18px]" />
+          </Link>
+        )}
+      </header>
+      {e.description && <p className="mt-6 max-w-2xl whitespace-pre-line text-neutral-700">{e.description}</p>}
 
       {cta && (
-        <>
-          <div className="mt-6 hidden sm:block">
-            <Link href={cta.href} className={buttonClass("primary", "text-base font-semibold sm:min-h-11 sm:px-5")}>
-              {cta.label}
-            </Link>
-          </div>
-          {/* Phones: the main action stays in reach while students scroll the candidates. */}
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-300 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden print:hidden">
-            <Link href={cta.href} className={buttonClass("primary", "min-h-12 w-full text-base font-semibold")}>
-              {cta.label}
-            </Link>
-          </div>
-        </>
+        /* Phones: the main action stays in reach while students scroll the candidates. */
+        <div className="fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden print:hidden">
+          <Link href={cta.href} className={buttonClass("light", "min-h-14 w-full text-base shadow-[0_12px_32px_rgb(0_0_0/0.6)]")}>
+            {cta.label}
+            <Icon name="arrow" className="size-[18px]" />
+          </Link>
+        </div>
       )}
       {e.voting_mode === "REGISTRY" && !["PUBLISHED", "ARCHIVED", "CANCELLED"].includes(e.status) && (
         <RegistrationLinks slug={slug} />
@@ -104,8 +127,8 @@ export function PublicElection() {
         </Alert>
       </div>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold text-neutral-950">Candidates</h2>
+      <section className="mt-12">
+        <h2 className="mb-5 font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-neutral-950">Candidates</h2>
         <BallotView positions={e.positions} />
       </section>
       {cta && <div className="h-20 sm:hidden" aria-hidden />}
@@ -123,11 +146,11 @@ function RegistrationLinks({ slug }: { slug: string }) {
   return (
     <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
       {form.data.accepting && (
-        <Link href={`/e/${slug}/register`} className={buttonClass("primary", "min-h-12 text-base font-semibold sm:min-h-9 sm:text-sm")}>
+        <Link href={`/e/${slug}/register`} className={buttonClass("primary", "min-h-14 text-base sm:min-h-12")}>
           Register to vote
         </Link>
       )}
-      <Link href={`/e/${slug}/status`} className={buttonClass("secondary")}>
+      <Link href={`/e/${slug}/status`} className={buttonClass("secondary", "min-h-14 sm:min-h-12")}>
         Check registration status
       </Link>
     </div>

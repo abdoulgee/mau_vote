@@ -18,6 +18,8 @@ export type NavItem = { href: string; label: string; icon: IconName; short?: str
 // The phone tab bar holds at most five entries; beyond that, the last is "More".
 const TAB_BAR_SLOTS = 5;
 
+const CONTENT = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10";
+
 /**
  * Shell for the signed-in areas. The role check here only decides what to
  * render; the API independently refuses every request the role may not make.
@@ -67,10 +69,10 @@ export function AppShell({
   }
 
   const user = me.data;
-  const areaLabel =
+  const area =
     user.role === "SYSTEM_ADMIN"
-      ? "System Administration"
-      : `${user.department?.management_name} — ELCOM Portal`;
+      ? { name: "System administration", detail: "All departments" }
+      : { name: `${user.department?.management_name} ELCOM`, detail: user.department?.name ?? "" };
 
   const isActive = (item: NavItem) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -80,103 +82,119 @@ export function AppShell({
   const overflowActive = overflow.some(isActive);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 bg-neutral-100/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link href={homeFor(user.role)} aria-label="MAU VOTE home">
-              <Wordmark />
-            </Link>
-            <span className="hidden truncate border-l border-neutral-300 pl-3 text-sm text-neutral-600 lg:inline">{areaLabel}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-neutral-600 sm:inline">
-              Signed in as <strong className="font-medium text-neutral-900">{user.username}</strong>
+    <div className="min-h-screen">
+      {/* Desktop sidebar */}
+      <aside className="theme-dark fixed inset-y-0 left-0 z-30 hidden w-64 flex-col md:flex print:hidden">
+        <div className="flex h-20 shrink-0 items-center px-6">
+          <Link href={homeFor(user.role)} aria-label="MAU VOTE home" className="rounded-md">
+            <Wordmark />
+          </Link>
+        </div>
+        <div className="mx-4 mb-6 rounded-3xl bg-brand-500 px-4 py-3.5 text-white">
+          <p className="truncate font-display text-sm font-semibold">{area.name}</p>
+          <p className="mt-0.5 truncate text-xs text-white/70">{area.detail}</p>
+        </div>
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-4">
+          {nav.map((item) => {
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-11 shrink-0 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
+                  active ? "bg-white text-ink" : "text-neutral-600 hover:bg-white/[0.06] hover:text-neutral-950"
+                }`}
+              >
+                <Icon name={item.icon} className="size-[18px] shrink-0" />
+                <PendingLabel>{item.label}</PendingLabel>
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="m-4 flex items-center justify-between gap-2 rounded-full bg-surface py-1.5 pr-1.5 pl-4">
+          <p className="min-w-0 truncate text-sm text-neutral-600">
+            <span className="font-mono text-neutral-950">{user.username}</span>
+          </p>
+          <Button variant="light" className="min-h-9 shrink-0 px-3.5 text-xs sm:min-h-9 sm:text-xs" onClick={() => logout.mutate()} loading={logout.isPending}>
+            Sign out
+          </Button>
+        </div>
+      </aside>
+
+      {/* Phone top bar */}
+      <header className="sticky top-0 z-30 bg-neutral-100/85 backdrop-blur-md md:hidden print:hidden">
+        <div className="flex h-16 items-center justify-between gap-3 px-4">
+          <Link href={homeFor(user.role)} aria-label="MAU VOTE home" className="flex min-w-0 items-center gap-3">
+            <Wordmark compact />
+            <span className="min-w-0">
+              <span className="block truncate font-display text-sm leading-tight font-semibold text-neutral-950">{area.name}</span>
+              <span className="block truncate text-xs leading-tight text-neutral-600">{area.detail}</span>
             </span>
-            <span className="hidden sm:block">
-              <Button variant="secondary" onClick={() => logout.mutate()} loading={logout.isPending}>
-                Sign out
-              </Button>
-            </span>
-            <button
-              type="button"
-              onClick={() => logout.mutate()}
-              aria-label="Sign out"
-              className="grid size-11 place-items-center rounded-full bg-white text-neutral-800 shadow-card sm:hidden"
-            >
-              <Icon name="logout" />
-            </button>
-          </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => logout.mutate()}
+            aria-label="Sign out"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-neutral-950 shadow-card transition-colors active:bg-neutral-200"
+          >
+            <Icon name="logout" className="size-5" />
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 pt-2 pb-28 md:pt-4 md:pb-10">
-        {/* Desktop sidebar */}
-        <nav aria-label="Main" className="sticky top-20 hidden h-fit w-56 shrink-0 flex-col gap-1 md:flex print:hidden">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item) ? "page" : undefined}
-              className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
-                isActive(item)
-                  ? "bg-neutral-900 font-medium text-white"
-                  : "text-neutral-700 hover:bg-white hover:text-neutral-950"
-              }`}
-            >
-              <Icon name={item.icon} className="size-[1.15rem]" />
-              <PendingLabel>{item.label}</PendingLabel>
-            </Link>
-          ))}
-        </nav>
-
-        <main className="min-w-0 flex-1">
+      <main className="pb-32 md:pb-16 md:pl-64 print:p-0">
+        <div className={`${CONTENT} animate-rise pt-4 md:pt-12`}>
           {user.totp_required && !user.totp_enabled && !pathname.endsWith("/profile") && (
-            <div className="mb-4 print:hidden">
+            <div className="mb-6 print:hidden">
               <Alert tone="warning" title="Turn on two-factor sign-in">
                 Your account must use an authenticator app.{" "}
-                <Link href={`${homeFor(user.role)}/profile`} className="font-medium underline">
+                <Link href={`${homeFor(user.role)}/profile`} className="font-medium underline underline-offset-2">
                   Set it up now
                 </Link>
-                .
               </Alert>
             </div>
           )}
           {children}
-        </main>
-      </div>
+        </div>
+      </main>
 
-      {/* Phones: floating tab bar, and a sheet for the sections that do not fit. */}
+      {/* Phones: docked tab bar, and a sheet for the sections that do not fit. */}
       {menuOpen && (
         <>
           <button
             aria-label="Close menu"
             tabIndex={-1}
-            className="fixed inset-0 z-30 bg-neutral-950/40 md:hidden"
+            className="fixed inset-0 z-30 bg-neutral-950/30 md:hidden"
             onClick={() => setMenuOpen(false)}
           />
-          <div id="more-menu" className="fixed inset-x-3 bottom-[5.75rem] z-40 rounded-3xl bg-white p-2 shadow-xl md:hidden">
-            <p className="px-3 pt-2 pb-1 text-xs text-neutral-600">{areaLabel}</p>
-            {overflow.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                aria-current={isActive(item) ? "page" : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm ${
-                  isActive(item) ? "bg-brand-50 font-semibold text-brand-700" : "text-neutral-800 active:bg-neutral-100"
-                }`}
-              >
-                <Icon name={item.icon} />
-                {item.label}
-              </Link>
-            ))}
+          <div
+            id="more-menu"
+            className="theme-dark fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 animate-rise rounded-[28px] bg-neutral-50 p-2 shadow-float md:hidden"
+          >
+            {overflow.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-12 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-semibold ${
+                    active ? "bg-white text-ink" : "text-neutral-800 active:bg-white/[0.06]"
+                  }`}
+                >
+                  <Icon name={item.icon} className="size-5" />
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         </>
       )}
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-between gap-1 rounded-3xl bg-neutral-900 p-1.5 shadow-xl md:hidden print:hidden"
+        className="theme-dark fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex rounded-full bg-neutral-50 p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.35)] md:hidden print:hidden"
       >
         {tabs.map((item) => (
           <TabLink key={item.href} item={item} active={isActive(item)} onClick={() => setMenuOpen(false)} />
@@ -187,12 +205,16 @@ export function AppShell({
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="more-menu"
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.68rem] font-medium ${
-              menuOpen || overflowActive ? "bg-white text-neutral-900" : "text-neutral-400"
-            }`}
+            aria-label="More"
+            className="flex min-h-14 flex-1 items-center justify-center"
           >
-            <Icon name="more" />
-            More
+            <span
+              className={`grid size-12 place-items-center rounded-full transition-colors ${
+                menuOpen || overflowActive ? "bg-white text-ink" : "text-neutral-500"
+              }`}
+            >
+              <Icon name="more" className="size-[22px]" />
+            </span>
           </button>
         )}
       </nav>
@@ -201,17 +223,22 @@ export function AppShell({
 }
 
 function TabLink({ item, active, onClick }: { item: NavItem; active: boolean; onClick: () => void }) {
+  // Icon-only tabs; the current one sits in a white circle (Honestpoll).
   return (
     <Link
       href={item.href}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.68rem] font-medium transition-colors ${
-        active ? "bg-white text-neutral-900" : "text-neutral-400 active:text-white"
-      }`}
+      aria-label={item.label}
+      title={item.label}
+      className="flex min-h-14 flex-1 items-center justify-center"
     >
-      <Icon name={item.icon} />
-      <PendingLabel>{item.short ?? item.label}</PendingLabel>
+      <span className={`grid size-12 place-items-center rounded-full transition-colors ${active ? "bg-white text-ink" : "text-neutral-500 active:text-neutral-950"}`}>
+        <Icon name={item.icon} className="size-[22px]" />
+      </span>
+      <span className="sr-only">
+        <PendingLabel>{item.short ?? item.label}</PendingLabel>
+      </span>
     </Link>
   );
 }
@@ -220,17 +247,23 @@ function TabLink({ item, active, onClick }: { item: NavItem; active: boolean; on
 export function ShellLoading() {
   return (
     <div className="min-h-screen">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <Wordmark />
-        <Skeleton className="size-11 rounded-full" />
-      </div>
-      <div className="mx-auto flex max-w-7xl gap-8 px-4 pt-2">
-        <div className="hidden w-56 shrink-0 space-y-2 md:block">
+      <div className="theme-dark fixed inset-y-0 left-0 hidden w-64 md:block">
+        <div className="flex h-20 items-center px-6">
+          <Wordmark />
+        </div>
+        <div className="space-y-1.5 px-4">
+          <Skeleton className="mb-6 h-16 rounded-3xl" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-10" />
+            <Skeleton key={i} className="h-11 rounded-full" />
           ))}
         </div>
-        <div className="min-w-0 flex-1">
+      </div>
+      <div className="flex h-16 items-center justify-between px-4 md:hidden">
+        <Wordmark />
+        <Skeleton className="size-9 rounded-full" />
+      </div>
+      <div className="md:pl-64">
+        <div className={`${CONTENT} pt-4 md:pt-12`}>
           <PageSkeleton />
         </div>
       </div>

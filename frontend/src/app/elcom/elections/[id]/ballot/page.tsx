@@ -31,9 +31,7 @@ export default function BallotPage() {
           The ballot is locked because this election is no longer a draft.
           {e.allowed_actions.includes("unschedule") && " Unschedule it from the Overview tab to make changes."}
         </Alert>
-        <Card>
-          <BallotView positions={e.positions} showMatric />
-        </Card>
+        <BallotView positions={e.positions} showMatric />
       </div>
     );
   }
@@ -217,7 +215,7 @@ function PositionCard({
         />
       )}
 
-      <ul className="divide-y divide-neutral-100">
+      <ul className="divide-y divide-neutral-950/[0.06]">
         {position.candidates.map((candidate) =>
           editingCandidate === candidate.id ? (
             <li key={candidate.id} className="py-3">

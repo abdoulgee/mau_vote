@@ -78,10 +78,10 @@ test("screens", async ({ page, browser }) => {
     await elcomPage.goto(path); await shot(elcomPage, name);
   }
   await elcomPage.goto(`/elcom/elections/${electionId}`);
-  await elcomPage.getByRole("button", { name: "Close voting early" }).click();
-  await elcomPage.getByLabel("Reason (recorded in the audit log)").fill("Screenshot run");
-  await shot(elcomPage, "elcom-close-dialog");
   await elcomPage.getByRole("button", { name: "Close voting", exact: true }).click();
+  await elcomPage.getByLabel("Note for the audit log (optional)").fill("Screenshot run");
+  await shot(elcomPage, "elcom-close-dialog");
+  await elcomPage.getByRole("button", { name: "Yes, close voting" }).click();
   await elcomPage.goto(`/elcom/elections/${electionId}/results`);
   await expect(async () => {
     await elcomPage.reload();

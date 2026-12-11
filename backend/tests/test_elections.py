@@ -23,6 +23,7 @@ def test_create_election_takes_department_from_session(
     assert body["department_code"] == "IFT"
     assert body["accepted_codes"] == ["IFT"]
     assert body["status"] == "DRAFT"
+    assert body["voting_mode"] == "REGISTRY"  # registration works from day one
     assert re.fullmatch(r"ift-2026-[a-z2-9]{6}", body["slug"])
     assert body["public_path"] == f"/e/{body['slug']}"
     assert "edit" in body["allowed_actions"]
@@ -72,12 +73,21 @@ def test_update_validation(naits_client: TestClient) -> None:
         ({"opens_at": iso_in(hours=5), "closes_at": iso_in(hours=1)}, 422),
         ({"opens_at": "2026-12-01T09:00:00"}, 422),  # naive datetime
         ({"accepted_codes": ["CSC"]}, 422),  # must include IFT
+        ({"accepted_codes": ["IFT", "AA", "BB", "CC", "DD"]}, 422),  # at most 3 extra
         ({"matric_pattern": "^[A-Z]+$"}, 422),  # no dept group
         ({"title": None}, 422),
     ]
     for body, expected in cases:
         response = naits_client.patch(f"{ELECTIONS}/{eid}", json=body)
         assert response.status_code == expected, (body, response.text)
+
+
+def test_three_extra_matric_codes_are_accepted(naits_client: TestClient) -> None:
+    eid = create_election(naits_client)["id"]
+    body = naits_client.patch(
+        f"{ELECTIONS}/{eid}", json={"accepted_codes": ["IFT", "INT", "ICT", "CYB"]}
+    ).json()
+    assert body["accepted_codes"] == ["IFT", "INT", "ICT", "CYB"]
 
 
 def test_if_match_detects_concurrent_edit(naits_client: TestClient) -> None:
@@ -123,7 +133,11 @@ def test_readiness_lists_problems(naits_client: TestClient) -> None:
     body = naits_client.get(f"{ELECTIONS}/{eid}/readiness").json()
     assert body["ready"] is False
     failing = {c["code"] for c in body["checks"] if not c["ok"]}
-    assert {"voting_mode", "schedule_set", "positions", "candidates"} <= failing
+    assert {"positions", "candidates"} <= failing
+    # No voting window: the ELCOM starts and ends voting by hand.
+    assert not {"schedule_set", "opens_in_future", "window_length"} & {
+        c["code"] for c in body["checks"]
+    }
 
     ready = ready_election(naits_client, "Ready one")
     assert naits_client.get(f"{ELECTIONS}/{ready['id']}/readiness").json()["ready"] is True

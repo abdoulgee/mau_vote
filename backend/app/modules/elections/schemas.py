@@ -45,9 +45,9 @@ class ElectionUpdate(StrictModel):
     voting_mode: VotingMode | None = None
     opens_at: AwareDatetime | None = None
     closes_at: AwareDatetime | None = None
-    # Extra department codes accepted for matric numbers (e.g. a renamed
-    # department's old code). Must include the election's own code.
-    accepted_codes: Annotated[list[DeptCode], Field(min_length=1, max_length=5)] | None = None
+    # The department's own code plus up to 3 extra codes accepted for matric
+    # numbers (e.g. a renamed department's old code).
+    accepted_codes: Annotated[list[DeptCode], Field(min_length=1, max_length=4)] | None = None
     matric_pattern: (
         Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None
     ) = None
@@ -62,6 +62,12 @@ class ElectionUpdate(StrictModel):
 
 class ReasonRequest(StrictModel):
     reason: Reason
+
+
+class CloseRequest(StrictModel):
+    # Optional: voting is now ended by hand, so a reason is only needed when
+    # the ELCOM wants one on record.
+    reason: Reason | None = None
 
 
 class ExtendRequest(StrictModel):

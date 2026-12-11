@@ -1,4 +1,4 @@
-/** Line icons for navigation: 24px grid, 1.8px stroke, round caps. */
+/** Line icons: 24px grid, 1.5px stroke, round caps. They take the colour of their text. */
 
 const PATHS = {
   home: "M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z",
@@ -13,24 +13,59 @@ const PATHS = {
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   more: "M5 12h.01M12 12h.01M19 12h.01",
   chevron: "M9 6l6 6-6 6",
+  back: "M19 12H5M11 6l-6 6 6 6",
+  arrow: "M5 12h14M13 6l6 6-6 6",
   logout: "M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  shield: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+  alert: "M12 4 2.8 19.5h18.4zM12 10v4M12 17h.01",
+  copy: "M9 9h10v11H9zM5 15V4h10",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  print: "M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  plus: "M12 5v14M5 12h14",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  x: "M6 6l12 12M18 6 6 18",
+  image: "M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18M15.5 9.5h.01",
+  camera: "M4 8h3l1.5-2.5h7L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  rotate: "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4",
+  minus: "M5 12h14",
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+export function Icon({ name, className = "size-[18px]" }: { name: IconName; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth={name === "more" ? 3 : 1.8}
+      strokeWidth={name === "more" ? 2.6 : 1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
     >
       <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+/**
+ * The signature: a hand-drawn tick in ballot ink. It means "selected",
+ * "voted" or "elected", and is used for nothing else.
+ */
+export function InkTick({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden>
+      <path
+        d="M4.2 12.9c1.3.9 2.6 2.3 3.7 3.9.3.4.9.4 1.1-.1 2.2-4.6 5.4-8.6 10.4-11.6"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

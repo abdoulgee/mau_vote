@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Results" };
 
 export default function ResultsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-3xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
       <Suspense fallback={<Loading />}>
         <PublicResults />
       </Suspense>

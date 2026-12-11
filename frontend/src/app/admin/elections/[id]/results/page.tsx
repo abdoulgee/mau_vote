@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { PrintButton, ResultsView } from "@/components/results-view";
@@ -20,10 +19,8 @@ export default function AdminResultsPage() {
   return (
     <>
       <div className="print:hidden">
-        <Link href={`/admin/elections/${id}`} className="text-sm text-brand-700 hover:underline">
-          ← {election.data?.title ?? "Election"}
-        </Link>
         <PageHeader
+          back={{ href: `/admin/elections/${id}`, label: election.data?.title ?? "Election" }}
           title="Results"
           description="Read-only. Verification and publication are done by the department's ELCOM."
           actions={

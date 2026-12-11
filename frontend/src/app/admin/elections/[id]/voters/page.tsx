@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { PageHeader } from "@/components/ui";
@@ -12,10 +11,8 @@ export default function AdminVotersPage() {
   const election = useElection("admin", id);
   return (
     <>
-      <Link href={`/admin/elections/${id}`} className="text-sm text-brand-700 hover:underline">
-        ← {election.data?.title ?? "Election"}
-      </Link>
       <PageHeader
+        back={{ href: `/admin/elections/${id}`, label: election.data?.title ?? "Election" }}
         title="Voter registry"
         description="Read-only. Reviewing registrations is the department ELCOM's job; revealing contact details and exports are audited."
       />

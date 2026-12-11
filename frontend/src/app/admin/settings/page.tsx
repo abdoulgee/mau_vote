@@ -73,7 +73,7 @@ function MatricFormat({ settings }: { settings: SettingsOut }) {
           hint={
             <>
               Must start with <code className="font-mono">^</code>, end with <code className="font-mono">$</code> and capture the
-              department code as <code className="font-mono">(?P&lt;dept&gt;…)</code>. The built-in format accepts IFT/23U/2032 and
+              department code as <code className="font-mono">(?P&lt;dept&gt;…)</code>. The built-in format accepts IFT/23U/1234 and
               AGR/23U/21U/4174.
             </>
           }

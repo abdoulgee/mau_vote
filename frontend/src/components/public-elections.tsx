@@ -7,7 +7,8 @@ import { api, type PublicElectionSummary } from "@/lib/api";
 
 import { buttonClass } from "./button-class";
 import { StatusBadge, VotingWindow } from "./elections";
-import { DepartmentMark, EmptyArt } from "./illustrations";
+import { Icon } from "./icons";
+import { EmptyArt } from "./illustrations";
 import { Loading } from "./ui";
 
 export function PublicElections() {
@@ -19,39 +20,59 @@ export function PublicElections() {
   if (elections.isPending) return <Loading label="Loading elections…" />;
   if (elections.isError || elections.data.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-2xl bg-white px-6 py-8 text-center shadow-card">
-        <EmptyArt />
-        <p className="mt-2 font-medium text-neutral-900">No elections right now</p>
-        <p className="mt-1 text-sm text-neutral-600">When your ELCOM schedules an election, it appears here.</p>
+      <div className="flex flex-col items-center rounded-[28px] bg-surface px-6 py-12 text-center shadow-card">
+        <EmptyArt className="h-20" />
+        <p className="mt-4 font-display font-semibold text-neutral-950">No elections right now</p>
+        <p className="mt-1 text-sm text-neutral-600">When your ELCOM schedules an election, it appears here</p>
       </div>
     );
   }
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-4 md:grid-cols-2">
       {elections.data.map((e) => {
         const action = nextAction(e);
+        // Open elections are the electric-blue card (PingPoll); the rest stay quiet.
+        const live = e.status === "OPEN";
         return (
-          <li key={e.slug} className="flex flex-col rounded-2xl bg-white p-4 shadow-card">
-            <div className="flex gap-3">
-              <DepartmentMark code={e.department_code} />
-              <div className="min-w-0 flex-1">
-                <Link href={`/e/${e.slug}`} className="block font-semibold text-neutral-950 hover:underline">
-                  {e.title}
-                </Link>
-                <p className="truncate text-sm text-neutral-600">
-                  {e.department_name} · {e.management_name}
-                </p>
-              </div>
+          <li
+            key={e.slug}
+            className={`flex flex-col rounded-[28px] p-5 sm:p-6 ${live ? "bg-brand-500 text-white" : "bg-surface text-neutral-950 shadow-card"}`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span
+                className={`inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-semibold ${live ? "bg-white/15" : "bg-neutral-950/[0.06]"}`}
+              >
+                <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 font-display text-[0.625rem] ${live ? "bg-volt text-ink" : "bg-brand-500 text-white"}`}>
+                  {e.department_code}
+                </span>
+                {e.management_name}
+              </span>
+              {live ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-volt px-2.5 py-1 text-xs leading-none font-semibold text-ink">
+                  <span className="size-1.5 rounded-full bg-ink" />
+                  Voting open
+                </span>
+              ) : (
+                <StatusBadge status={e.status} />
+              )}
             </div>
-            <p className="mt-3 text-xs text-neutral-600">
+            <Link
+              href={`/e/${e.slug}`}
+              className="mt-5 block font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] hover:underline hover:underline-offset-4"
+            >
+              {e.title}
+            </Link>
+            <p className={`mt-1 text-sm ${live ? "text-white/75" : "text-neutral-600"}`}>{e.department_name}</p>
+            <p className={`mt-4 flex items-center gap-2 text-[0.8125rem] font-medium tabular-nums ${live ? "text-white/75" : "text-neutral-500"}`}>
+              <Icon name="clock" className="size-4" />
               <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
             </p>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
-              <StatusBadge status={e.status} />
-              <Link href={action.href} className={buttonClass(action.primary ? "primary" : "secondary", "min-h-10")}>
-                {action.label}
-              </Link>
-            </div>
+            <Link
+              href={action.href}
+              className={buttonClass(live ? "light" : action.primary ? "primary" : "secondary", "mt-6 w-full")}
+            >
+              {action.label}
+            </Link>
           </li>
         );
       })}

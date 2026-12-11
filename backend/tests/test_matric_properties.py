@@ -23,7 +23,7 @@ ENTRY = st.builds(
 
 @st.composite
 def canonical_matrics(draw: st.DrawFn) -> tuple[str, str]:
-    """A matric number in canonical form, e.g. IFT/23U/2032 or AGR/23U/21U/4174."""
+    """A matric number in canonical form, e.g. IFT/23U/1234 or AGR/23U/21U/4174."""
     dept = draw(LETTERS)
     entries = draw(st.lists(ENTRY, min_size=1, max_size=2))
     serial = draw(st.text(alphabet=DIGITS, min_size=3, max_size=6))

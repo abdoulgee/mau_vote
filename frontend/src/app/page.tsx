@@ -2,73 +2,94 @@ import Link from "next/link";
 
 import { buttonClass } from "@/components/button-class";
 import { Icon } from "@/components/icons";
-import { HeroArt } from "@/components/illustrations";
+import { HeroCards } from "@/components/illustrations";
 import { PublicElections } from "@/components/public-elections";
 import { Wordmark } from "@/components/ui";
 
+// Each step is a card in the reference palette (Honestpoll): mint, coral, citron.
 const STEPS = [
-  { title: "Register", text: "Open your department's link and enter your matric number.", icon: "user" },
-  { title: "Keep your code", text: "You receive a voting code once. Screenshot it or write it down.", icon: "ballot" },
-  { title: "Vote", text: "On voting day, enter your matric number and code, then choose.", icon: "home" },
+  { title: "Register", text: "Open your department's link and enter your matric number.", tone: "bg-mint" },
+  { title: "Keep your code", text: "You receive a voting code once. Screenshot it or write it down.", tone: "bg-coral" },
+  { title: "Vote", text: "On voting day, enter your matric number and code, then choose.", tone: "bg-citron" },
 ] as const;
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-8">
-      <header className="flex items-center justify-between gap-3">
-        <Wordmark />
-        <Link href="/login" className={buttonClass("secondary", "min-h-10 rounded-full px-4")}>
+    <div className="theme-dark min-h-screen overflow-x-hidden">
+      <header className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+        <Link href="/" aria-label="MAU VOTE home" className="rounded-full">
+          <Wordmark />
+        </Link>
+        <Link href="/login" className={buttonClass("secondary", "min-h-10 px-4 sm:min-h-10")}>
           Staff sign in
         </Link>
       </header>
 
-      <section className="mt-5 overflow-hidden rounded-3xl bg-neutral-900 text-white sm:mt-8">
-        <div className="grid items-center gap-2 sm:grid-cols-[1.1fr_1fr]">
-          <div className="order-2 px-5 pb-7 sm:order-1 sm:py-10 sm:pl-10">
-            <p className="text-xs font-semibold tracking-wider text-brand-300 uppercase">Modibbo Adama University</p>
-            <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-16 px-5 pt-6 pb-20 sm:px-8 md:grid-cols-[1.15fr_1fr] md:pt-16 md:pb-28">
+          <div className="animate-rise">
+            <span className="inline-flex items-center gap-2 rounded-full bg-neutral-950/[0.08] px-3 py-1.5 text-xs font-semibold text-neutral-800">
+              <span className="size-1.5 rounded-full bg-volt" />
+              Modibbo Adama University Yola
+            </span>
+            <h1 className="mt-6 font-display text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.04em] text-neutral-950 sm:text-[3.5rem] lg:text-[4.25rem]">
               Vote in your department&apos;s election from your phone
             </h1>
-            <p className="mt-3 text-neutral-300">No account needed. Your choices are secret: nobody can see how you voted.</p>
-            <a href="#elections" className={buttonClass("primary", "mt-6 min-h-12 w-full text-base font-semibold sm:w-auto sm:px-6")}>
-              Find my election
-            </a>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-neutral-600">
+              No account needed. Your choices are secret: nobody, not even the ELCOM, can see how you voted.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#elections" className={buttonClass("light", "min-h-14 px-7 text-base sm:min-h-14 sm:text-base")}>
+                Find my election
+                <Icon name="arrow" className="size-[18px]" />
+              </a>
+              <a href="#how" className={buttonClass("ghost", "min-h-14 px-6 text-base sm:min-h-14 sm:text-base")}>
+                How it works
+              </a>
+            </div>
           </div>
-          <HeroArt className="order-1 mx-auto w-full max-w-sm px-4 pt-6 sm:order-2 sm:pt-0" />
+          <HeroCards className="mx-auto w-full max-w-[24rem] animate-rise [animation-delay:100ms]" />
+        </section>
+
+        <section id="elections" className="scroll-mt-4">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-neutral-950 sm:text-[2.25rem]">Elections</h2>
+                <p className="mt-2 text-neutral-600">Open, upcoming and recently published, across departments</p>
+              </div>
+            </div>
+            <div className="mt-8">
+              <PublicElections />
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="scroll-mt-4">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+            <h2 className="font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-neutral-950 sm:text-[2.25rem]">How it works</h2>
+            <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+              {STEPS.map((step, i) => (
+                <li key={step.title} className={`flex min-h-56 flex-col rounded-[28px] p-6 text-ink ${step.tone}`}>
+                  <span className="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-white">{i + 1}</span>
+                  <p className="mt-auto pt-10 font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.02em]">{step.title}</p>
+                  <p className="mt-2 text-[0.9375rem] font-medium text-ink/70">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <footer className="mx-auto max-w-6xl px-5 pt-6 pb-10 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[28px] bg-surface px-6 py-5 text-sm text-neutral-600">
+          <span>MAU VOTE · Departmental elections, Modibbo Adama University Yola</span>
+          <span className="inline-flex items-center gap-2">
+            <Icon name="lock" className="size-4" />
+            Secret ballot · One vote per student
+          </span>
         </div>
-      </section>
-
-      <section id="elections" className="mt-10 scroll-mt-6">
-        <h2 className="mb-3 text-lg font-semibold text-neutral-950">Elections</h2>
-        <PublicElections />
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-3 text-lg font-semibold text-neutral-950">How it works</h2>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-3 rounded-2xl bg-white p-4 shadow-card sm:block">
-              <span className="relative grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-500">
-                <Icon name={step.icon} />
-                <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-brand-500 text-[0.65rem] font-bold text-white">
-                  {i + 1}
-                </span>
-              </span>
-              <span className="block sm:mt-3">
-                <span className="block font-semibold text-neutral-950">{step.title}</span>
-                <span className="mt-0.5 block text-sm text-neutral-600">{step.text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-5 text-xs text-neutral-600">
-        <span>MAU VOTE · Departmental elections, Modibbo Adama University</span>
-        <span className="inline-flex items-center gap-1.5">
-          <Icon name="ballot" className="size-4" /> Secret ballot · One vote per student
-        </span>
       </footer>
-    </main>
+    </div>
   );
 }

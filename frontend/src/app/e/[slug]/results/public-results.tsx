@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { PrintButton, ResultsView } from "@/components/results-view";
-import { Alert, Loading } from "@/components/ui";
+import { Alert, BackLink, Loading } from "@/components/ui";
 import { api, type ResultOut } from "@/lib/api";
 
 export function PublicResults() {
@@ -18,9 +17,7 @@ export function PublicResults() {
   return (
     <>
       <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
-          ← Election page
-        </Link>
+        <BackLink href={`/e/${slug}`}>Election page</BackLink>
         {result.data && <PrintButton />}
       </div>
       {result.isPending ? (
@@ -33,7 +30,10 @@ export function PublicResults() {
         </div>
       ) : (
         <>
-          <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-neutral-900 print:hidden">{result.data.election_title} — results</h1>
+          <div className="mt-6 mb-6 print:hidden">
+            <p className="text-sm font-medium text-neutral-600">{result.data.election_title}</p>
+            <h1 className="mt-2 font-display text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.035em] text-neutral-950 sm:text-[2.75rem]">Official results</h1>
+          </div>
           <ResultsView result={result.data} />
         </>
       )}

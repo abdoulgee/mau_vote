@@ -107,13 +107,17 @@ def record_rejection(election_id: uuid.UUID, code: str) -> None:
 
 def _require_open(db: Session, election: Election) -> None:
     now = db_now(db)
-    if (
-        election.status != ElectionStatus.OPEN
-        or election.opens_at is None
-        or election.closes_at is None
-        or not election.opens_at <= now < election.closes_at
-    ):
+    if not _is_open(election, now):
         raise NOT_OPEN
+
+
+def _is_open(election: Election, now: datetime) -> bool:
+    """OPEN, started, and (when a closing time is set) not yet past it."""
+    return (
+        election.status == ElectionStatus.OPEN
+        and (election.opens_at is None or election.opens_at <= now)
+        and (election.closes_at is None or now < election.closes_at)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -124,12 +128,7 @@ def _require_open(db: Session, election: Election) -> None:
 def voting_info(db: Session, election: Election) -> VotingInfoOut:
     department = db.get_one(Department, election.department_id)
     now = db_now(db)
-    is_open = (
-        election.status == ElectionStatus.OPEN
-        and election.opens_at is not None
-        and election.closes_at is not None
-        and election.opens_at <= now < election.closes_at
-    )
+    is_open = _is_open(election, now)
     fields = []
     if election.voting_mode == VotingMode.OPEN:
         fields = [forms.field_out(f) for f in forms.form_fields(db, forms.get_form(db, election))]

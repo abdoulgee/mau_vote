@@ -7,7 +7,9 @@ import { useState, type FormEvent } from "react";
 
 import { cleanAnswers, FormFields, type Answers } from "@/components/form-fields";
 import { Turnstile } from "@/components/turnstile";
-import { Alert, Button, Loading, buttonClass } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Perforation } from "@/components/illustrations";
+import { Alert, BackLink, Button, Loading, buttonClass } from "@/components/ui";
 import { api, ApiError, errorMessage, type PublicFormOut, type RegistrationOut } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { copyText } from "@/lib/clipboard";
@@ -57,13 +59,16 @@ export function Registration() {
 
   return (
     <>
-      <Link href={`/e/${slug}`} className="text-sm text-brand-700 hover:underline">
-        ← {f.election_title}
-      </Link>
-      <p className="mt-4 text-sm font-medium text-neutral-600">
+      {/* A draft election has no public page yet; only its registration link works. */}
+      {f.election_status === "DRAFT" ? (
+        <p className="text-sm font-medium text-neutral-950">{f.election_title}</p>
+      ) : (
+        <BackLink href={`/e/${slug}`}>{f.election_title}</BackLink>
+      )}
+      <p className="mt-6 text-sm text-neutral-600">
         {f.department_name} · {f.management_name} ELCOM
       </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{f.title}</h1>
+      <h1 className="mt-1 font-display text-[1.875rem] leading-[1.08] font-semibold tracking-[-0.03em] text-neutral-950">{f.title}</h1>
       {f.description && <p className="mt-3 whitespace-pre-line text-neutral-700">{f.description}</p>}
 
       {!f.accepting ? (
@@ -76,7 +81,7 @@ export function Registration() {
           </Alert>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-6 space-y-6 rounded-2xl bg-white p-5 shadow-card" noValidate>
+        <form onSubmit={submit} className="mt-6 space-y-6 rounded-[28px] bg-surface p-5 shadow-card sm:p-6" noValidate>
           {register.isError && <Alert tone="error">{errorMessage(register.error)}</Alert>}
           <FormFields
             fields={f.fields}
@@ -85,18 +90,18 @@ export function Registration() {
             onChange={(key, value) => setAnswers((a) => ({ ...a, [key]: value }))}
           />
           <Turnstile onToken={setHuman} />
-          <p className="text-xs text-neutral-600">
+          <p className="flex gap-2 text-[0.8125rem] text-neutral-600">
+            <Icon name="lock" className="mt-px size-4 shrink-0 text-neutral-500" />
             Your details are used only for this election. You will receive a voting code: keep it private.
           </p>
-          <Button type="submit" className="w-full" loading={register.isPending}>
+          <Button type="submit" variant="light" className="min-h-14 w-full text-base sm:min-h-12" loading={register.isPending}>
             Register
           </Button>
-          <p className="text-center text-sm">
-            <Link href={`/e/${slug}/status`} className="text-brand-700 hover:underline">
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-neutral-950/[0.06] pt-5 text-sm">
+            <Link href={`/e/${slug}/status`} className="font-medium text-brand-600 hover:text-brand-800">
               Already registered? Check your status
             </Link>
-            {" · "}
-            <Link href={`/e/${slug}/register-list`} className="text-brand-700 hover:underline">
+            <Link href={`/e/${slug}/register-list`} className="font-medium text-brand-600 hover:text-brand-800">
               Approved voter list
             </Link>
           </p>
@@ -118,38 +123,60 @@ function Success({ slug, result }: { slug: string; result: RegistrationOut }) {
     URL.revokeObjectURL(url);
   }
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">You are registered</h1>
-      <p className="text-neutral-700">
-        {result.full_name} · <span className="font-mono">{result.matric}</span>
-      </p>
-      <div className="rounded-3xl bg-neutral-900 p-5 text-center text-white sm:p-6">
-        <p className="text-sm font-medium text-brand-300">Your voting code</p>
-        <p className="mt-2 font-mono text-[1.65rem] font-semibold tracking-wider break-all select-all sm:text-3xl sm:tracking-widest">
-          {result.voting_code}
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:justify-center">
-          <Button
-            variant="secondary"
-            onClick={async () => setCopied(await copyText(result.voting_code))}
-          >
-            {copied ? "Copied" : "Copy"}
-          </Button>
-          <Button variant="secondary" onClick={download}>
-            Download
-          </Button>
-        </div>
+    <div className="animate-rise space-y-6">
+      <div>
+        <h1 className="font-display text-[1.875rem] leading-[1.08] font-semibold tracking-[-0.03em] text-neutral-950">You are registered</h1>
+        <p className="mt-1.5 text-[0.9375rem] text-neutral-600">Save your voting code now. It will not be shown again.</p>
       </div>
-      <Alert tone="warning" title="Save this code now. It will not be shown again.">
-        You need it, with your matric number, to vote. Do not share it: anyone with your code and matric number can vote as you.
-        If you lose it, your ELCOM can issue a new one after checking your identity.
+
+      {/* The stub a student keeps: like the tear-off part of a ballot. */}
+      <div className="rounded-[28px] bg-brand-500 text-white">
+        <div className="px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+          <p className="text-xs font-semibold text-white/75">Voting code</p>
+          <p className="mt-2 font-mono text-[1.5rem] leading-tight tracking-[0.03em] break-all text-white select-all sm:text-[1.75rem]">
+            {result.voting_code}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
+            <Button variant="light" onClick={async () => setCopied(await copyText(result.voting_code))}>
+              <Icon name={copied ? "check" : "copy"} className="size-4" />
+              {copied ? "Copied" : "Copy"}
+            </Button>
+            <Button variant="dark" onClick={download}>
+              <Icon name="download" className="size-4" />
+              Download
+            </Button>
+          </div>
+        </div>
+        <Perforation notch="bg-neutral-100" />
+        <dl className="grid grid-cols-2 gap-4 px-5 pt-3 pb-5 text-sm sm:px-6 sm:pb-6">
+          <div className="min-w-0">
+            <dt className="text-xs font-medium text-white/70">Name</dt>
+            <dd className="truncate font-semibold">{result.full_name}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-xs font-medium text-white/70">Matric number</dt>
+            <dd className="truncate font-mono">{result.matric}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <Alert tone="warning" title="Keep this code private">
+        You need it, with your matric number, to vote. Anyone with your code and matric number can vote as you. If you lose it, your ELCOM
+        can issue a new one after checking your identity.
       </Alert>
       {result.status === "PENDING" ? (
-        <Alert tone="info">Your registration is waiting for ELCOM approval. You can check its status any time.</Alert>
+        <Alert tone="info" title="Waiting for ELCOM approval">
+          You can check your registration status any time.
+        </Alert>
       ) : (
-        <Alert tone="success">Your registration is approved. You can vote when voting opens.</Alert>
+        <Alert tone="success" title="Your registration is approved">
+          You can vote when voting opens.
+        </Alert>
       )}
-      <Link href={`/e/${slug}/status`} className="block text-center text-sm font-medium text-brand-700 hover:underline">
+      <Link
+        href={`/e/${slug}/status`}
+        className="flex min-h-11 items-center justify-center text-sm font-medium text-brand-600 hover:text-brand-800"
+      >
         Check registration status
       </Link>
     </div>

@@ -17,7 +17,7 @@ def test_scheduled_election_is_public_without_private_fields(
     president = election["positions"][0]
     naits_client.patch(
         f"{ELECTIONS}/{eid}/candidates/{president['candidates'][0]['id']}",
-        json={"matric": "IFT/23U/2032"},
+        json={"matric": "IFT/23U/1234"},
     )
     naits_client.post(f"{ELECTIONS}/{eid}/schedule")
 
@@ -29,7 +29,7 @@ def test_scheduled_election_is_public_without_private_fields(
     assert body["status"] == "SCHEDULED"
     assert [p["title"] for p in body["positions"]] == ["President", "PRO"]
     text = str(body)
-    for private in ("IFT/23U/2032", "matric", "department_id", "version", "accepted_codes"):
+    for private in ("IFT/23U/1234", "matric", "department_id", "version", "accepted_codes"):
         assert private not in text, private
 
 

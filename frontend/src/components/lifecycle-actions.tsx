@@ -20,6 +20,8 @@ type ActionSpec = {
   tone: "primary" | "danger";
   variant: "primary" | "secondary" | "danger" | "dangerOutline";
   needsReason?: boolean;
+  /** A reason field that may be left empty. */
+  optionalReason?: boolean;
   needsClosingTime?: boolean;
   body: (e: ElectionDetail) => string;
 };
@@ -32,7 +34,9 @@ const SPECS: Record<ActionKey, ActionSpec> = {
     tone: "primary",
     variant: "primary",
     body: (e) =>
-      `Voting will open automatically at ${formatDateTime(e.opens_at)} and close at ${formatDateTime(e.closes_at)}. ` +
+      (e.opens_at
+        ? `Voting will open automatically at ${formatDateTime(e.opens_at)}. `
+        : "The election becomes public so students can see the ballot. Voting starts when you press Start voting. ") +
       "Positions, candidates and settings are locked while scheduled; you can unschedule before voting starts to make changes.",
   },
   unschedule: {
@@ -44,13 +48,14 @@ const SPECS: Record<ActionKey, ActionSpec> = {
     body: () => "The election goes back to draft so you can edit it. It will not open until you schedule it again.",
   },
   open: {
-    label: "Open voting now",
-    title: "Open voting now?",
-    confirm: "Open voting",
-    tone: "danger",
-    variant: "secondary",
+    label: "Start voting",
+    title: "Start voting now?",
+    confirm: "Start voting",
+    tone: "primary",
+    variant: "primary",
     body: (e) =>
-      `Voting starts immediately instead of at ${formatDateTime(e.opens_at)}. This is recorded in the audit log.`,
+      (e.opens_at ? `Voting starts immediately instead of at ${formatDateTime(e.opens_at)}. ` : "Students can vote from now on. ") +
+      "Registration closes at the same time. This is recorded in the audit log.",
   },
   extend: {
     label: "Extend voting",
@@ -62,14 +67,15 @@ const SPECS: Record<ActionKey, ActionSpec> = {
     body: (e) => `Voting currently closes at ${formatDateTime(e.closes_at)}. Students should be told about the change.`,
   },
   close: {
-    label: "Close voting early",
+    label: "Close voting",
     title: "Close voting now?",
-    confirm: "Close voting",
+    confirm: "Yes, close voting",
     tone: "danger",
-    variant: "danger",
-    needsReason: true,
+    variant: "primary",
+    optionalReason: true,
     body: (e) =>
-      `Voting is scheduled to close at ${formatDateTime(e.closes_at)}. Closing early cannot be undone, and the reason is recorded in the audit log.`,
+      (e.closes_at ? `Voting is scheduled to close at ${formatDateTime(e.closes_at)}. ` : "") +
+      "Nobody can vote after this and it cannot be undone. Counting starts right away.",
   },
   cancel: {
     label: "Cancel election",
@@ -124,6 +130,8 @@ export function LifecycleActions({
       const spec = SPECS[action];
       const body = spec.needsReason
         ? { reason }
+        : spec.optionalReason
+          ? { reason: reason.trim() || null }
         : spec.needsClosingTime
           ? { closes_at: fromLagosInput(closingTime) }
           : undefined;
@@ -141,6 +149,10 @@ export function LifecycleActions({
   });
 
   const available = ORDER.filter((key) => election.allowed_actions.includes(key));
+  // Routine actions first; the ones that end or destroy something sit apart.
+  const RISKY: ActionKey[] = ["cancel", "delete"];
+  const routine = available.filter((key) => !RISKY.includes(key));
+  const risky = available.filter((key) => RISKY.includes(key));
   if (available.length === 0) return null;
 
   function start(action: ActionKey) {
@@ -152,26 +164,38 @@ export function LifecycleActions({
 
   const spec = pending ? SPECS[pending] : null;
   const invalid =
-    (spec?.needsReason && reason.trim().length < 5) || (spec?.needsClosingTime && !closingTime);
+    (spec?.needsReason && reason.trim().length < 5) ||
+    (spec?.optionalReason && reason.trim().length > 0 && reason.trim().length < 5) || (spec?.needsClosingTime && !closingTime);
 
   return (
     <>
       {notReady && available.includes("schedule") && (
-        <p className="mb-3 text-sm text-neutral-600">Finish the setup steps above first; then you can schedule.</p>
+        <p className="mb-3 text-sm text-neutral-600">Finish the setup steps above first, then you can schedule.</p>
       )}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {available.map((key) => (
-          <Button
-            key={key}
-            variant={SPECS[key].variant}
-            onClick={() => start(key)}
-            className="w-full sm:w-auto"
-            disabled={key === "schedule" && notReady}
-          >
-            {SPECS[key].label}
-          </Button>
-        ))}
-      </div>
+      {routine.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {routine.map((key) => (
+            <Button
+              key={key}
+              variant={SPECS[key].variant}
+              onClick={() => start(key)}
+              className="w-full sm:w-auto"
+              disabled={key === "schedule" && notReady}
+            >
+              {SPECS[key].label}
+            </Button>
+          ))}
+        </div>
+      )}
+      {risky.length > 0 && (
+        <div className={`flex flex-col gap-2 sm:flex-row sm:flex-wrap ${routine.length > 0 ? "mt-4 border-t border-neutral-950/[0.06] pt-4" : ""}`}>
+          {risky.map((key) => (
+            <Button key={key} variant={SPECS[key].variant} onClick={() => start(key)} className="w-full sm:w-auto">
+              {SPECS[key].label}
+            </Button>
+          ))}
+        </div>
+      )}
       {pending && spec && (
         <ConfirmDialog
           open
@@ -187,6 +211,11 @@ export function LifecycleActions({
           {spec.needsReason && (
             <Field label="Reason (recorded in the audit log)" htmlFor="action-reason" hint="At least 5 characters.">
               <Textarea id="action-reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+            </Field>
+          )}
+          {spec.optionalReason && (
+            <Field label="Note for the audit log (optional)" htmlFor="action-reason" hint="Leave empty, or write at least 5 characters.">
+              <Textarea id="action-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
             </Field>
           )}
           {spec.needsClosingTime && (
@@ -212,7 +241,7 @@ function ProblemList({ error }: { error: unknown }) {
   const problems = (error as { details?: { problems?: string[] } }).details?.problems;
   if (!problems?.length) return null;
   return (
-    <ul className="list-disc pl-5 text-sm text-red-800">
+    <ul className="list-disc pl-5 text-sm text-red-700">
       {problems.map((p) => (
         <li key={p}>{p}</li>
       ))}

@@ -3,7 +3,8 @@
 import type { components } from "@/lib/api-schema";
 import { formatDateTime } from "@/lib/format";
 
-import { Alert, Badge, Button } from "./ui";
+import { Icon, InkTick } from "./icons";
+import { Alert, Badge, Button, Stat, StatGroup } from "./ui";
 
 type ResultOut = components["schemas"]["ResultOut"];
 type ResultPosition = ResultOut["positions"][number];
@@ -13,9 +14,9 @@ function percent(part: number, whole: number): string {
 }
 
 /**
- * One ranked bar per candidate (single series, one hue: no legend needed).
- * Bars grow from a common baseline; the value sits beside the bar in text
- * colour; "Elected"/"Tie" are text badges, so nothing relies on colour alone.
+ * One ranked bar per candidate, from a common baseline. Only the winner's bar
+ * is in ink; the rest are neutral, so the declaration reads at a glance.
+ * "Elected" and "Tie" are also written out, so nothing relies on colour alone.
  */
 function PositionResult({ position }: { position: ResultPosition }) {
   const valid = position.unopposed ? (position.yes ?? 0) + (position.no ?? 0) : position.candidates.reduce((sum, c) => sum + c.votes, 0);
@@ -46,43 +47,48 @@ function PositionResult({ position }: { position: ResultPosition }) {
   const max = Math.max(1, ...rows.map((r) => r.votes));
 
   return (
-    <section className="break-inside-avoid rounded-2xl bg-white p-4 shadow-card sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-base font-semibold text-neutral-900">{position.title}</h3>
-        <p className="text-sm text-neutral-600">
+    <section className="break-inside-avoid rounded-[28px] bg-surface p-5 shadow-card sm:p-6 print:shadow-none print:ring-1 print:ring-neutral-300">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-neutral-950">{position.title}</h3>
+        <p className="rounded-full bg-neutral-950/[0.06] px-2.5 py-1 text-xs font-semibold tabular-nums text-neutral-700">
           {valid} {valid === 1 ? "vote" : "votes"}
           {position.abstentions > 0 && ` · ${position.abstentions} abstained`}
           {position.seats > 1 && ` · ${position.seats} seats`}
         </p>
-      </div>
+      </header>
       {position.unopposed && !position.tie && !position.candidates[0]?.is_winner && (
-        <p className="mt-2 text-sm text-neutral-700">Not elected: more voters answered No than Yes for the only candidate.</p>
+        <p className="mt-4 text-sm text-neutral-700">Not elected: more voters answered No than Yes for the only candidate.</p>
       )}
       {position.tie && (
-        <p className="mt-2 text-sm text-amber-800">
-          <span aria-hidden>⚠ </span>Tie: no winner is declared for the tied seat. The ELCOM resolves it off-platform.
+        <p className="mt-4 flex gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+          <Icon name="alert" className="mt-px size-4 shrink-0 text-amber-600" />
+          Tie: no winner is declared for the tied seat. The ELCOM resolves it off-platform.
         </p>
       )}
-      <ol className="mt-4 space-y-3">
+      <ol className="mt-5 space-y-4">
         {rows.map((row) => (
           <li key={row.key} title={`${row.label}: ${row.votes} votes (${percent(row.votes, valid)})`}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className={row.winner ? "font-semibold text-neutral-900" : "text-neutral-700"}>
-                {row.label} {row.winner && <Badge tone="green">Elected</Badge>}
-                {row.tie && <Badge tone="amber">Tie</Badge>}
-              </span>
-              <span className="shrink-0 tabular-nums text-neutral-600">
-                {row.votes} <span className="text-neutral-500">({percent(row.votes, valid)})</span>
-              </span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className={row.winner ? "font-semibold text-neutral-950" : "font-medium text-neutral-700"}>{row.label}</span>
+              {row.winner && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-volt py-0.5 pr-2 pl-1 text-xs font-semibold text-ink [print-color-adjust:exact]">
+                  <InkTick className="size-3.5" />
+                  <span>Elected</span>
+                </span>
+              )}
+              {row.tie && <Badge tone="amber">Tie</Badge>}
             </div>
-            <div className="mt-1 h-3 w-full">
+            {/* Pill bar (PingPoll): the count sits inside the fill; the share at the end of the track. */}
+            <div className="relative mt-2 flex h-11 items-center rounded-full bg-neutral-950/[0.06] [print-color-adjust:exact]">
               <div
-                className="h-3 rounded-r-[4px] bg-brand-500 [print-color-adjust:exact]"
-                style={{
-                  width: `${(row.votes / max) * 100}%`,
-                  minWidth: row.votes > 0 ? 4 : 0,
-                }}
-              />
+                className={`flex h-full items-center justify-end rounded-full px-4 font-display text-sm font-semibold tabular-nums [print-color-adjust:exact] ${
+                  row.winner ? "bg-volt text-ink" : "bg-brand-500 text-white"
+                }`}
+                style={{ width: `max(3.25rem, ${(row.votes / max) * 100}%)` }}
+              >
+                {row.votes}
+              </div>
+              <span className="ml-auto pr-4 pl-3 text-xs font-semibold tabular-nums text-neutral-500">{percent(row.votes, valid)}</span>
             </div>
           </li>
         ))}
@@ -109,34 +115,21 @@ export function ResultsView({ result }: { result: ResultOut }) {
     <div className="space-y-4">
       {/* Paper copy: a self-describing report, so a printout or PDF stands on its own. */}
       <header className="hidden border-b border-neutral-300 pb-3 print:block">
-        <p className="text-xs tracking-wide text-neutral-600 uppercase">MAU VOTE · Modibbo Adama University</p>
-        <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{result.election_title} — results</h1>
+        <p className="text-xs text-neutral-600">MAU VOTE · Modibbo Adama University Yola</p>
+        <h1 className="mt-1 text-2xl font-medium text-neutral-950">{result.election_title} — results</h1>
         {official ? (
           <p className="mt-1 text-sm text-neutral-700">Official results, published {formatDateTime(result.published_at!)}.</p>
         ) : (
-          <p className="mt-1 text-sm font-semibold text-red-700">
+          <p className="mt-1 text-sm font-medium text-red-700">
             UNOFFICIAL — {result.status === "VERIFIED" ? "verified but not yet published" : "not yet verified"}. Not for announcement.
           </p>
         )}
       </header>
-      <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
-        <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
-          <dt className="text-xs text-neutral-600 sm:text-sm">Ballots cast</dt>
-          <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.total_ballots}</dd>
-        </div>
-        {result.eligible !== null && (
-          <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
-            <dt className="text-xs text-neutral-600 sm:text-sm">Eligible voters</dt>
-            <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.eligible}</dd>
-          </div>
-        )}
-        {result.turnout_percent !== null && (
-          <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
-            <dt className="text-xs text-neutral-600 sm:text-sm">Turnout</dt>
-            <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{result.turnout_percent}%</dd>
-          </div>
-        )}
-      </dl>
+      <StatGroup>
+        <Stat label="Ballots cast" value={result.total_ballots} tone="blue" />
+        {result.eligible !== null && <Stat label="Eligible voters" value={result.eligible} />}
+        {result.turnout_percent !== null && <Stat label="Turnout" value={`${result.turnout_percent}%`} tone="volt" className="col-span-2 sm:col-span-1" />}
+      </StatGroup>
       {result.verification_note && (
         <Alert tone="info" title="Note from the ELCOM">
           {result.verification_note}
@@ -145,8 +138,11 @@ export function ResultsView({ result }: { result: ResultOut }) {
       {result.positions.map((p) => (
         <PositionResult key={p.id} position={p} />
       ))}
-      <details className="rounded-2xl bg-white p-4 text-sm shadow-card print:hidden">
-        <summary className="cursor-pointer font-medium text-neutral-900">Integrity fingerprints</summary>
+      <details className="rounded-[28px] bg-surface px-5 py-4 text-sm shadow-card sm:px-6 print:hidden">
+        <summary className="flex min-h-8 cursor-pointer items-center font-medium text-neutral-950">
+          <Icon name="shield" className="mr-2 size-[18px] text-neutral-500" />
+          Integrity fingerprints
+        </summary>
         <p className="mt-2 text-neutral-600">
           These hashes identify exactly this set of ballots and this result. If anyone altered a ballot or a number after publication, the
           fingerprints would no longer match.
@@ -189,6 +185,7 @@ export function ResultsView({ result }: { result: ResultOut }) {
 export function PrintButton() {
   return (
     <Button type="button" variant="secondary" onClick={() => window.print()}>
+      <Icon name="print" className="size-4" />
       Print / Save as PDF
     </Button>
   );

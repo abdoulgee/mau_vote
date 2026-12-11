@@ -7,7 +7,6 @@ import { useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, CopyField, Field, Input, Loading, Select, Textarea } from "@/components/ui";
 import { api, ApiError, errorMessage, type ElectionDetail, type FieldIn, type FieldType, type FormOut } from "@/lib/api";
 import { useElection } from "@/lib/elections";
-import { fromLagosInput, toLagosInput } from "@/lib/format";
 
 const TYPE_LABELS: Record<FieldType, string> = {
   TEXT: "Short text",
@@ -87,8 +86,6 @@ function Builder({
   const [description, setDescription] = useState(form.description ?? "");
   const [autoApprove, setAutoApprove] = useState(form.auto_approve);
   const [publicRegister, setPublicRegister] = useState(form.public_register);
-  const [opensAt, setOpensAt] = useState(toLagosInput(form.opens_at));
-  const [closesAt, setClosesAt] = useState(toLagosInput(form.closes_at));
   const [fields, setFields] = useState<Draft[]>(form.fields.map(toDraft));
   const [newType, setNewType] = useState<FieldType>("TEXT");
 
@@ -109,8 +106,9 @@ function Builder({
           description: description || null,
           auto_approve: autoApprove,
           public_register: publicRegister,
-          opens_at: fromLagosInput(opensAt),
-          closes_at: fromLagosInput(closesAt),
+          // Registration is opened and closed by hand (buttons above), not by times.
+          opens_at: null,
+          closes_at: null,
           fields: fields.map((f) => ({
             field_key: f.field_key,
             field_type: f.field_type,
@@ -197,11 +195,11 @@ function Builder({
       {registry && (
         <Card
           title="Registration"
-          description="Students register with this form before voting. Registration closes automatically when voting opens."
+          description="Students can register with this link from the moment the election is created, even while it is a draft. Close it any time; it also closes by itself when voting starts."
           actions={
             <>
               <Badge tone={form.accepting ? "green" : form.status === "OPEN" ? "amber" : "gray"}>
-                {form.accepting ? "Accepting registrations" : form.status === "OPEN" ? "Open (outside window)" : form.status.toLowerCase()}
+                {form.accepting ? "Open" : "Closed"}
               </Badge>
               {form.status !== "OPEN" ? (
                 <Button onClick={() => toggle.mutate(true)} loading={toggle.isPending} disabled={!editable}>
@@ -253,14 +251,6 @@ function Builder({
               </Field>
               {registry && (
                 <>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Registration opens (optional, WAT)" htmlFor="f-opens">
-                      <Input id="f-opens" type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} />
-                    </Field>
-                    <Field label="Registration closes (optional, WAT)" htmlFor="f-closes" hint="Must be before voting opens.">
-                      <Input id="f-closes" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
-                    </Field>
-                  </div>
                   <label className="flex items-start gap-2 text-sm text-neutral-700">
                     <input type="checkbox" className="mt-0.5 size-4 accent-brand-700" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />
                     <span>
@@ -394,7 +384,7 @@ function Builder({
         </fieldset>
 
         {editable && (
-          <div className="sticky bottom-0 border-t border-neutral-200 bg-neutral-50/95 py-3">
+          <div className="sticky bottom-[calc(6.5rem+env(safe-area-inset-bottom))] -mx-4 border-t border-neutral-950/[0.07] bg-neutral-100/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:px-0 md:bottom-0">
             <Button type="submit" loading={save.isPending}>
               Save form
             </Button>

@@ -20,6 +20,7 @@ from app.modules.elections.lifecycle import Action
 from app.modules.elections.models import Election, ElectionStatus
 from app.modules.elections.schemas import (
     CandidateOut,
+    CloseRequest,
     ElectionCreate,
     ElectionDetail,
     ElectionSummary,
@@ -184,7 +185,7 @@ def extend(
 @elcom_router.post("/{election_id}/close", response_model=ElectionDetail)
 def close(
     election_id: uuid.UUID,
-    body: ReasonRequest,
+    body: CloseRequest,
     principal: ElcomPrincipal,
     actor: Actor,
     db: DbSession,

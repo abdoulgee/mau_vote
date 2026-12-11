@@ -89,21 +89,21 @@ export default function AdminElectionsPage() {
           <>
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
               <table className="stack-table min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-neutral-600">
+                <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
                   <tr>
                     <th className="px-5 py-2 font-medium">Dept.</th>
                     <th className="px-5 py-2 font-medium">Election</th>
                     <th className="px-5 py-2 font-medium">Status</th>
-                    <th className="px-5 py-2 font-medium">Voting window</th>
+                    <th className="px-5 py-2 font-medium">Voting</th>
                     <th className="px-5 py-2 font-medium">Ballot</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-neutral-950/[0.06]">
                   {elections.data.items.map((e) => (
                     <tr key={e.id} className="hover:bg-neutral-50">
                       <td data-label="Department" className="px-5 py-3 font-semibold">{e.department_code}</td>
                       <td data-primary className="px-5 py-3">
-                        <Link href={`/admin/elections/${e.id}`} className="font-medium text-brand-800 hover:underline">
+                        <Link href={`/admin/elections/${e.id}`} className="font-medium text-neutral-950 hover:text-brand-700">
                           {e.title}
                         </Link>
                         <span className="block text-xs text-neutral-600">{e.year}</span>

@@ -87,12 +87,12 @@ export function CreateDepartment({ onClose }: { onClose: () => void }) {
         <Field
           label="Department code"
           htmlFor="dept-code"
-          hint="2–10 letters. Matric numbers must start with this code, e.g. IFT/23U/2032."
+          hint="2–5 letters. Matric numbers must start with this code, e.g. IFT, CSC, or EEE."
           error={fieldError("DEPARTMENT_CODE_TAKEN")}
         >
           <Input
             id="dept-code"
-            placeholder="IFT"
+            placeholder="IFT, CSC"
             className="uppercase"
             maxLength={10}
             value={code}
@@ -102,7 +102,7 @@ export function CreateDepartment({ onClose }: { onClose: () => void }) {
         <Field label="Management body" htmlFor="dept-mgmt" hint="The association that runs elections, e.g. NAITS.">
           <Input
             id="dept-mgmt"
-            placeholder="NAITS"
+            placeholder="NAITS, NUSSO"
             value={managementName}
             onChange={(e) => {
               setManagementName(e.target.value);

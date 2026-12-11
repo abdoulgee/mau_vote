@@ -5,7 +5,7 @@ department*. It does not prove that the student exists or is enrolled. The
 platform has no access to the university's student records.
 
 Formats seen at MAU (approved samples):
-    IFT/23U/2032        dept / entry / serial
+    IFT/23U/1234        dept / entry / serial
     ACC/20D/1992
     AGR/23U/21U/4174    dept / entry / entry / serial
 """
@@ -37,7 +37,7 @@ class ParsedMatric:
 def normalize_matric(raw: str, *, hyphen_is_separator: bool = True) -> str:
     """Canonical form used for comparison and uniqueness.
 
-    ' ift \\ 23u-2032 '  ->  'IFT/23U/2032'
+    ' ift \\ 23u-1234 '  ->  'IFT/23U/1234'
 
     The steps repeat until nothing changes: removing a space can leave a
     combining mark that NFKC then joins to the letter before it (e.g. 'A' + U+00B4),

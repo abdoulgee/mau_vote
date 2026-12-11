@@ -105,12 +105,15 @@ def _guard(db: Session, election: Election, action: Action, now: datetime, paylo
     elif action == Action.OPEN and not payload.get("automatic"):
         # The scheduler may open late (e.g. after downtime); it then closes
         # the election on its next tick, so only manual opens are guarded.
-        if election.closes_at is None or election.closes_at <= now + timedelta(minutes=1):
+        # Without a closing time the ELCOM closes voting by hand.
+        if election.closes_at is not None and election.closes_at <= now + timedelta(minutes=1):
             raise AppError(409, "WINDOW_PASSED", "The closing time has already passed.")
     elif action == Action.EXTEND:
         new_close: datetime = payload["closes_at"]
-        if election.closes_at is None or election.opens_at is None:  # pragma: no cover
-            raise _invalid(election, action)
+        if election.closes_at is None or election.opens_at is None:
+            raise AppError(
+                409, "NO_CLOSING_TIME", "This election has no closing time; close it by hand."
+            )
         if new_close <= election.closes_at or new_close <= now:
             raise AppError(
                 422, "INVALID_EXTENSION", "The new closing time must be later than the current one."
@@ -144,15 +147,18 @@ def _apply(election: Election, action: Action, now: datetime, payload: dict) -> 
         election.closes_at = payload["closes_at"]
     elif action == Action.CLOSE:
         election.closed_at = now
+        if election.closes_at is None:
+            # Closed by hand with no closing time set: record the real window.
+            election.closes_at = now
         if payload.get("automatic"):
             meta["trigger"] = "automatic"
         else:
             meta |= {
                 "trigger": "manual",
-                "reason": payload["reason"],
+                "reason": payload.get("reason"),
                 "scheduled_closes_at": election.closes_at,
             }
-            election.close_reason = payload["reason"]
+            election.close_reason = payload.get("reason")
     elif action == Action.CANCEL:
         election.cancelled_at = now
         election.cancel_reason = payload["reason"]
@@ -231,6 +237,8 @@ def allowed_actions(election: Election, now: datetime, role: UserRole) -> list[s
         if election.status not in TRANSITIONS[action].sources:
             continue
         if action == Action.UNSCHEDULE and election.opens_at and election.opens_at <= now:
+            continue
+        if action == Action.EXTEND and election.closes_at is None:
             continue
         actions.append(action.value)
     if role == UserRole.DEPARTMENT_ELCOM and election.status == S.DRAFT:

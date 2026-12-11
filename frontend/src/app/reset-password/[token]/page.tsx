@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { Wordmark } from "@/components/ui";
+
 import { SetPasswordForm } from "./set-password-form";
 
 export const metadata: Metadata = {
@@ -11,15 +13,15 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        <p className="text-sm font-semibold text-brand-800">MAU VOTE</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-900">Set your password</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+    <main className="flex min-h-screen items-start justify-center px-4 pt-16 pb-16 sm:items-center sm:pt-0">
+      <div className="w-full max-w-sm animate-rise">
+        <Wordmark />
+        <h1 className="mt-8 font-display text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.035em] text-neutral-950">Set your password</h1>
+        <p className="mt-1.5 text-[0.9375rem] text-neutral-600 sm:text-sm">
           This link works once. Choose a password only your committee knows, and change it when
           committee members hand over.
         </p>
-        <div className="mt-8 rounded-2xl bg-white p-6 shadow-card">
+        <div className="mt-6 rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
           <Suspense>
             <SetPasswordForm />
           </Suspense>

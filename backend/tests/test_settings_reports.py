@@ -64,7 +64,7 @@ def test_default_matric_pattern_applies_everywhere_and_is_audited(
     ).json()
     old_style = naits_client.post(
         f"{ELECTIONS}/{election['id']}/candidates",
-        json={"position_id": position["id"], "full_name": "Amina Bello", "matric": "IFT/23U/2032"},
+        json={"position_id": position["id"], "full_name": "Amina Bello", "matric": "IFT/23U/1234"},
     )
     assert old_style.json()["error"]["code"] == "BAD_MATRIC_FORMAT"
 

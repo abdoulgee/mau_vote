@@ -1,6 +1,6 @@
 import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy import case, delete, func, select
 from sqlalchemy.orm import Session
@@ -18,9 +18,8 @@ from app.modules.elections.schemas import ElectionCreate, ElectionUpdate, Readin
 from app.modules.positions.models import Position
 from app.modules.settings import service as settings_service
 
-MIN_LEAD_TIME = timedelta(minutes=5)
-MIN_DURATION = timedelta(minutes=15)
-MAX_DURATION = timedelta(days=14)
+# Matric codes an ELCOM may accept besides the department's own code.
+MAX_EXTRA_CODES = 3
 _SLUG_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 
 
@@ -173,6 +172,8 @@ def create_election(
         year=data.year,
         slug=slug,
         description=data.description or None,
+        # Registry mode by default, so the registration link works from day one.
+        voting_mode=VotingMode.REGISTRY,
         created_by=principal.user_id,
     )
     db.add(election)
@@ -234,6 +235,12 @@ def update_election(
                     422,
                     "ACCEPTED_CODES_INVALID",
                     f"Accepted codes must include the department code {election.department_code}.",
+                )
+            if len(value) - 1 > MAX_EXTRA_CODES:
+                raise AppError(
+                    422,
+                    "ACCEPTED_CODES_INVALID",
+                    f"You can add at most {MAX_EXTRA_CODES} extra matric codes.",
                 )
         elif field == "voting_mode" and value != election.voting_mode:
             # The OPEN-mode warning must be acknowledged again after any change.
@@ -321,20 +328,8 @@ def readiness(db: Session, election: Election, now: datetime) -> list[ReadinessC
             "Registration must close before voting opens.",
         )
 
-    has_window = election.opens_at is not None and election.closes_at is not None
-    check("schedule_set", has_window, "Set when voting opens and closes.")
-    if election.opens_at is not None and election.closes_at is not None:
-        check(
-            "opens_in_future",
-            election.opens_at > now + MIN_LEAD_TIME,
-            "Voting must open at least 5 minutes from now.",
-        )
-        duration = election.closes_at - election.opens_at
-        check(
-            "window_length",
-            MIN_DURATION <= duration <= MAX_DURATION,
-            "Voting must last between 15 minutes and 14 days.",
-        )
+    # There is no voting window to set: scheduling makes the election public,
+    # and the ELCOM starts and ends voting by hand.
 
     counts = dict(
         db.execute(

@@ -108,7 +108,7 @@ Keep it short and anonymous, with no matric numbers:
 **Before voting day: register**
 
 1. Open the registration link from your ELCOM.
-2. Enter your matric number (for example IFT/23U/2032) and the details asked for.
+2. Enter your matric number (for example IFT/23U/1234) and the details asked for.
 3. You get a **voting code** like `K7QM-4XPD-2NRA`. **Save it now** (screenshot or paper). It is
    shown only once.
 4. If the ELCOM must approve registrations, check later on the status page with your matric

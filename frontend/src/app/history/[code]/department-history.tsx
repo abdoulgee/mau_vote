@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { HistoryList } from "@/components/history-list";
-import { Alert, Loading } from "@/components/ui";
+import { Alert, Loading, PageHeader } from "@/components/ui";
 import { api, type HistoryItem } from "@/lib/api";
 
 export function DepartmentHistory() {
@@ -17,10 +16,7 @@ export function DepartmentHistory() {
   });
   return (
     <>
-      <Link href="/" className="text-sm text-brand-700 hover:underline">
-        ← MAU VOTE
-      </Link>
-      <h1 className="mt-4 mb-6 text-3xl font-semibold tracking-tight text-neutral-900">{code.toUpperCase()} election history</h1>
+      <PageHeader back={{ href: "/", label: "All elections" }} meta={<span className="font-mono">{code.toUpperCase()}</span>} title="Election history" />
       {history.isPending ? (
         <Loading />
       ) : history.isError ? (

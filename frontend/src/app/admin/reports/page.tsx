@@ -42,7 +42,7 @@ function RegistryOversight() {
         ) : (
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
             <table className="stack-table min-w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-neutral-600">
+              <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
                 <tr>
                   <th className="px-5 py-2 font-medium">Election</th>
                   <th className="px-3 py-2 text-right font-medium">Registered</th>
@@ -55,11 +55,11 @@ function RegistryOversight() {
                   <th className="px-5 py-2 font-medium">Attention</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-neutral-950/[0.06]">
                 {report.data.map((r) => (
                   <tr key={r.election_id} className="align-top">
                     <td data-primary className="px-5 py-3">
-                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-brand-800 hover:underline">
+                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-neutral-950 hover:text-brand-700">
                         {r.department_code} — {r.title}
                       </Link>
                       <div className="mt-1">
@@ -112,7 +112,7 @@ function Participation() {
         <>
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
             <table className="stack-table min-w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-neutral-600">
+              <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
                 <tr>
                   <th className="px-5 py-2 font-medium">Election</th>
                   <th className="px-3 py-2 font-medium">Closed</th>
@@ -121,11 +121,11 @@ function Participation() {
                   <th className="px-5 py-2 text-right font-medium">Turnout</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-neutral-950/[0.06]">
                 {report.data.map((r) => (
                   <tr key={r.election_id}>
                     <td data-primary className="px-5 py-3">
-                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-brand-800 hover:underline">
+                      <Link href={`/admin/elections/${r.election_id}`} className="font-medium text-neutral-950 hover:text-brand-700">
                         {r.department_code} — {r.title}
                       </Link>
                       <span className="ml-2 text-xs text-neutral-600">{r.voting_mode === "OPEN" ? "Open mode" : "Registry"}</span>

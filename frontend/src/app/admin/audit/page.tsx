@@ -93,7 +93,7 @@ export default function AuditPage() {
           />
           <select
             aria-label="Filter by department"
-            className="rounded-md bg-white px-3 py-2 text-sm ring-1 ring-inset ring-neutral-300"
+            className="rounded-[10px] bg-surface px-3 py-2 text-sm shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-neutral-950)_14%,transparent)]"
             value={departmentId}
             onChange={(e) => {
               setDepartmentId(e.target.value);

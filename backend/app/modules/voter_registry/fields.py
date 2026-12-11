@@ -41,7 +41,7 @@ def default_fields() -> list[dict[str, Any]]:
             "system_role": SystemRole.MATRIC,
             "field_type": FieldType.TEXT,
             "label": "Matric number",
-            "placeholder": "e.g. IFT/23U/2032",
+            "placeholder": "e.g. IFT/23U/1234",
             "help_text": None,
             "required": True,
         },

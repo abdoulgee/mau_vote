@@ -71,7 +71,7 @@ def test_full_happy_path(naits_client: TestClient, db: Session) -> None:
     extended = _post(naits_client, eid, "extend", {"closes_at": new_close}).json()
     assert datetime.fromisoformat(extended["closes_at"]) == datetime.fromisoformat(new_close)
 
-    assert _post(naits_client, eid, "close").status_code == 422  # reason required
+    assert _post(naits_client, eid, "close", {"reason": "x"}).status_code == 422  # too short
     closed = _post(naits_client, eid, "close", {"reason": "Agreed early close after full turnout"})
     assert closed.json()["status"] == "CLOSED"
     assert closed.json()["close_reason"].startswith("Agreed")

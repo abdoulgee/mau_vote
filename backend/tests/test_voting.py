@@ -99,6 +99,41 @@ def test_registry_vote_happy_path(
     assert [v["matric"] for v in voters["items"]] == [matric]
 
 
+def test_manual_start_and_close_without_a_voting_window(
+    naits_client: TestClient, client: TestClient, make_client
+) -> None:
+    # The ELCOM sets no times: scheduling makes it public, then voting is
+    # started and ended by hand.
+    election = ready_election(naits_client)
+    eid = election["id"]
+    cleared = naits_client.patch(
+        f"{ELECTIONS}/{eid}", json={"opens_at": None, "closes_at": None}
+    ).json()
+    assert cleared["opens_at"] is None and cleared["closes_at"] is None
+    matric, name = STUDENTS[0]
+    code = client.post(
+        f"{PUBLIC}/{election['slug']}/registrations",
+        json={"answers": {"matric": matric, "full_name": name}},
+    ).json()["voting_code"]
+    vid = naits_client.get(f"{ELECTIONS}/{eid}/voters").json()["items"][0]["id"]
+    naits_client.post(f"{ELECTIONS}/{eid}/voters/{vid}/approve")
+
+    scheduled = naits_client.post(f"{ELECTIONS}/{eid}/schedule")
+    assert scheduled.status_code == 200, scheduled.text
+    opened = naits_client.post(f"{ELECTIONS}/{eid}/open").json()
+    assert opened["status"] == "OPEN"
+    assert "extend" not in opened["allowed_actions"]
+
+    checked = _check_in(make_client(), election["slug"], matric, code)
+    assert checked.status_code == 200, checked.text
+
+    closed = naits_client.post(f"{ELECTIONS}/{eid}/close", json={})
+    assert closed.status_code == 200, closed.text
+    assert closed.json()["status"] == "CLOSED"
+    assert closed.json()["close_reason"] is None
+    assert closed.json()["closes_at"] is not None  # the real window is recorded
+
+
 def test_check_in_failures_are_counted_without_identity(
     naits_client: TestClient, client: TestClient, db: Session
 ) -> None:

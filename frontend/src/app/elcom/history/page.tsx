@@ -10,7 +10,7 @@ export default function ElcomHistoryPage() {
   const history = useQuery({ queryKey: ["elcom", "history"], queryFn: () => api<HistoryItem[]>("/elcom/history") });
   return (
     <>
-      <PageHeader title="Election history" description="Past elections, their winners and turnout." />
+      <PageHeader title="Election history" description="Past elections, their winners and turnout" />
       {history.isPending ? (
         <Loading />
       ) : history.isError ? (

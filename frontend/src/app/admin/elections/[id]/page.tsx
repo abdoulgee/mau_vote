@@ -33,21 +33,21 @@ export default function AdminElectionPage() {
 
   return (
     <>
-      <Link href="/admin/elections" className="text-sm text-brand-700 hover:underline">
-        ← All elections
-      </Link>
       <PageHeader
+        back={{ href: "/admin/elections", label: "All elections" }}
         title={e.title}
-        description={`${e.department_code} — ${e.department_name} · managed by ${e.management_name}`}
-        actions={<StatusBadge status={e.status} />}
+        meta={<><span className="font-mono">{e.department_code}</span> · {e.department_name} · managed by {e.management_name}</>}
+        actions={<div><StatusBadge status={e.status} /></div>}
       />
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
         {!["DRAFT", "SCHEDULED"].includes(e.status) && <TurnoutCard area="admin" electionId={e.id} status={e.status} />}
-        <Card title="Ballot" description="Read-only. Only the department's ELCOM can change it.">
+        <section>
+          <h2 className="font-display text-base font-semibold text-neutral-950">Ballot</h2>
+          <p className="mt-0.5 mb-4 text-sm text-neutral-600">Read-only. Only the department&apos;s ELCOM can change it.</p>
           <BallotView positions={e.positions} showMatric />
-        </Card>
+        </section>
         </div>
         <div className="space-y-6">
           <Card title="Details">
@@ -74,7 +74,7 @@ export default function AdminElectionPage() {
             <Card
               title="Results"
               actions={
-                <Link href={`/admin/elections/${e.id}/results`} className="text-sm font-medium text-brand-700 hover:underline">
+                <Link href={`/admin/elections/${e.id}/results`} className="inline-flex min-h-8 items-center text-sm font-medium text-brand-600 hover:text-brand-800">
                   View results
                 </Link>
               }
@@ -83,7 +83,7 @@ export default function AdminElectionPage() {
           <Card
             title="Voter registry"
             actions={
-              <Link href={`/admin/elections/${e.id}/voters`} className="text-sm font-medium text-brand-700 hover:underline">
+              <Link href={`/admin/elections/${e.id}/voters`} className="inline-flex min-h-8 items-center text-sm font-medium text-brand-600 hover:text-brand-800">
                 Open registry
               </Link>
             }
@@ -100,7 +100,7 @@ export default function AdminElectionPage() {
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-xs text-neutral-600">{label}</dt>
-                    <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+                    <dd className="text-xl font-medium tabular-nums">{value}</dd>
                   </div>
                 ))}
               </dl>

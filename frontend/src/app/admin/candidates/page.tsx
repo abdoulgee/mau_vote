@@ -21,7 +21,7 @@ export default function AdminCandidatesPage() {
 
   return (
     <>
-      <PageHeader title="Candidates" description="Search candidates across all departments and years." />
+      <PageHeader title="Candidates" description="Search candidates across all departments and years" />
       <Card>
         <Input
           className="mb-4 max-w-sm"
@@ -42,7 +42,7 @@ export default function AdminCandidatesPage() {
           <p className="py-6 text-sm text-neutral-600">No candidates found.</p>
         ) : (
           <>
-            <ul className="divide-y divide-neutral-100">
+            <ul className="divide-y divide-neutral-950/[0.06]">
               {candidates.data.items.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <Avatar name={c.full_name} photoUrl={c.photo_url} size={40} />
@@ -53,7 +53,7 @@ export default function AdminCandidatesPage() {
                     </p>
                     <p className="text-neutral-600">
                       {c.position_title} ·{" "}
-                      <Link href={`/admin/elections/${c.election_id}`} className="text-brand-700 hover:underline">
+                      <Link href={`/admin/elections/${c.election_id}`} className="text-brand-600 hover:text-brand-800">
                         {c.department_code} {c.election_title}
                       </Link>
                     </p>

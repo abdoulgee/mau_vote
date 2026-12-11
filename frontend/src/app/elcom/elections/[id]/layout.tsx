@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import { StatusBadge } from "@/components/elections";
 import { PendingLabel } from "@/components/pending";
-import { Alert } from "@/components/ui";
+import { Alert, BackLink } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { STATUS_HELP, useElection } from "@/lib/elections";
 import { Skeleton, TabSkeleton } from "@/components/skeletons";
@@ -28,10 +28,11 @@ export default function ElectionLayout({ children }: { children: ReactNode }) {
   if (election.isPending) {
     return (
       <>
-        <div className="mb-5 space-y-3">
+        <div className="mb-6 space-y-3">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-8 w-64 max-w-full" />
-          <Skeleton className="h-12 w-full rounded-2xl" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+          <Skeleton className="mt-5 h-10 w-full" />
         </div>
         <TabSkeleton />
         <div hidden>{children}</div>
@@ -43,40 +44,40 @@ export default function ElectionLayout({ children }: { children: ReactNode }) {
 
   const base = `/elcom/elections/${id}`;
   const tabs = [
-    { href: base, label: "Overview", help: "Where this election stands, and what to do next." },
-    { href: `${base}/ballot`, label: "Ballot", help: "The positions students vote for, and the candidates for each." },
-    { href: `${base}/settings`, label: "Voting rules", help: "Voting mode, when voting opens and closes, and which matric numbers may vote." },
+    { href: base, label: "Overview", help: "Where this election stands, and what to do next" },
+    { href: `${base}/ballot`, label: "Ballot", help: "The positions students vote for, and the candidates for each" },
+    { href: `${base}/settings`, label: "Voting rules", help: "Voting mode and which matric codes may vote" },
     {
       href: `${base}/voter-form`,
       label: e.voting_mode === "OPEN" ? "Check-in form" : "Registration",
       help:
         e.voting_mode === "OPEN"
-          ? "What students enter to check in before voting."
-          : "The form students fill in to register, and when registration is open.",
+          ? "What students enter to check in before voting"
+          : "The form students fill in to register, and when registration is open",
     },
     { href: `${base}/voters`, label: "Voters", help: "Who registered, who is approved, and who has voted. Approve students here." },
-    { href: `${base}/results`, label: "Results", help: "Counted after voting closes: verify, then publish." },
+    { href: `${base}/results`, label: "Results", help: "Counted after voting closes: verify, then publish" },
   ];
   const current = tabs.find((tab) => tab.href === pathname) ?? tabs[0];
 
   return (
     <>
-      <Link href="/elcom/elections" className="text-sm text-brand-500 hover:underline print:hidden">
-        ← All elections
-      </Link>
-      <div className="mt-2 mb-4 print:hidden">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">{e.title}</h1>
+      <div className="mb-3 print:hidden">
+        <BackLink href="/elcom/elections">All elections</BackLink>
+      </div>
+      <div className="mb-6 print:hidden">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="font-display text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.025em] text-neutral-950 sm:text-[2.125rem]">{e.title}</h1>
           <StatusBadge status={e.status} />
         </div>
-        <p className="mt-1 text-sm text-neutral-600">{STATUS_HELP[e.status]}</p>
+        <p className="mt-1.5 max-w-2xl text-[0.9375rem] text-neutral-600 sm:text-sm">{STATUS_HELP[e.status]}</p>
       </div>
       <nav
         ref={tabBar}
         aria-label="Election sections"
-        className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:mx-0 sm:px-0 sm:[mask-image:none] print:hidden"
+        className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 print:hidden"
       >
-        <div className="flex w-max gap-1 rounded-2xl bg-white p-1 shadow-card">
+        <div className="flex w-max gap-1 rounded-full bg-surface p-1.5 shadow-card">
           {tabs.map((tab) => {
             const active = tab.href === current.href;
             return (
@@ -84,8 +85,8 @@ export default function ElectionLayout({ children }: { children: ReactNode }) {
                 key={tab.href}
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-10 shrink-0 items-center rounded-xl px-3.5 text-sm transition-colors ${
-                  active ? "bg-neutral-900 font-medium text-white" : "text-neutral-700 hover:bg-neutral-100"
+                className={`flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                  active ? "bg-ink text-white" : "text-neutral-600 hover:bg-neutral-950/[0.05] hover:text-neutral-950"
                 }`}
               >
                 <PendingLabel>{tab.label}</PendingLabel>
@@ -94,7 +95,7 @@ export default function ElectionLayout({ children }: { children: ReactNode }) {
           })}
         </div>
       </nav>
-      <p className="mt-3 mb-5 text-sm text-neutral-600 sm:mb-6 print:hidden">{current.help}</p>
+      <p className="mt-4 mb-6 px-1 text-sm text-neutral-500 print:hidden">{current.help}</p>
       {children}
     </>
   );

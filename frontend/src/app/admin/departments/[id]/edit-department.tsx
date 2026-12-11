@@ -70,7 +70,7 @@ export function EditDepartment({ department }: { department: DepartmentOut }) {
               checked={useDefaultPattern}
               onChange={(e) => setUseDefaultPattern(e.target.checked)}
             />
-            Use the university default (accepts IFT/23U/2032 and AGR/23U/21U/4174 styles)
+            Use the university default (accepts IFT/23U/1234 and AGR/23U/21U/4174 styles)
           </label>
           {!useDefaultPattern && (
             <Field

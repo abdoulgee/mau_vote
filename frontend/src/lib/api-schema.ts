@@ -1876,6 +1876,11 @@ export interface components {
             /** Voting Code */
             voting_code?: string | null;
         };
+        /** CloseRequest */
+        CloseRequest: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** DepartmentCreate */
         DepartmentCreate: {
             /** Code */
@@ -4869,7 +4874,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__elections__schemas__ReasonRequest"];
+                "application/json": components["schemas"]["CloseRequest"];
             };
         };
         responses: {

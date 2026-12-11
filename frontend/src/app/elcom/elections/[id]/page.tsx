@@ -7,8 +7,9 @@ import { useParams } from "next/navigation";
 import { VotingWindow } from "@/components/elections";
 import { LifecycleActions } from "@/components/lifecycle-actions";
 import { TurnoutCard } from "@/components/turnout-card";
-import { Card, CopyField, Loading, buttonClass } from "@/components/ui";
-import { api, type ElectionDetail, type ReadinessOut } from "@/lib/api";
+import { Card, CopyField, DetailList, Loading, buttonClass } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { api, type ElectionDetail, type FormOut, type ReadinessOut } from "@/lib/api";
 import { useElection } from "@/lib/elections";
 import { formatDateTime, MODE_LABELS } from "@/lib/format";
 
@@ -34,7 +35,7 @@ export default function ElectionOverviewPage() {
           {(e.allowed_actions.includes("verify") || e.allowed_actions.includes("publish")) && (
             <Link
               href={`/elcom/elections/${e.id}/results`}
-              className={buttonClass()}
+              className={buttonClass("primary", "mt-3 w-full sm:w-auto")}
             >
               {e.allowed_actions.includes("verify") ? "Review & verify results" : "Publish results"}
             </Link>
@@ -45,26 +46,21 @@ export default function ElectionOverviewPage() {
         </Card>
         {!["DRAFT", "SCHEDULED"].includes(e.status) && <TurnoutCard area="elcom" electionId={e.id} status={e.status} />}
         <Card title="Summary">
-          <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-3 text-sm">
-            <dt className="text-neutral-600">Voting mode</dt>
-            <dd>{e.voting_mode ? MODE_LABELS[e.voting_mode] : "Not chosen"}</dd>
-            <dt className="text-neutral-600">Voting window</dt>
-            <dd>
-              <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
-            </dd>
-            <dt className="text-neutral-600">Ballot</dt>
-            <dd>
-              {e.positions_count} positions, {e.candidates_count} candidates
-            </dd>
-            <dt className="text-neutral-600">Matric codes</dt>
-            <dd className="font-mono">{e.accepted_codes.join(", ")}</dd>
-          </dl>
+          <DetailList
+            items={[
+              { label: "Voting mode", value: e.voting_mode ? MODE_LABELS[e.voting_mode] : "Not chosen" },
+              { label: "Voting", value: <span className="tabular-nums"><VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} /></span> },
+              { label: "Ballot", value: `${e.positions_count} positions, ${e.candidates_count} candidates` },
+              { label: "Matric codes", value: <span className="font-mono">{e.accepted_codes.join(", ")}</span> },
+            ]}
+          />
         </Card>
       </div>
 
       <div className="space-y-6">
+        {e.voting_mode === "REGISTRY" && ["DRAFT", "SCHEDULED"].includes(e.status) && <RegistrationLink election={e} />}
         {e.status !== "DRAFT" && (
-          <Card title="Public page" description="Share this link with students.">
+          <Card title="Public page" description="Share this link with students">
             <CopyField
               value={`${typeof window === "undefined" ? "" : window.location.origin}${e.public_path}`}
               label="Public election link"
@@ -72,7 +68,7 @@ export default function ElectionOverviewPage() {
           </Card>
         )}
         <Card title="Timeline">
-          <ol className="space-y-2 text-sm">
+          <ol className="relative space-y-4 text-sm before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-neutral-950/[0.1]">
             <TimelineItem label="Created" at={e.created_at} />
             <TimelineItem label="Scheduled" at={e.scheduled_at} />
             <TimelineItem label="Voting opened" at={e.opened_at} />
@@ -85,13 +81,35 @@ export default function ElectionOverviewPage() {
   );
 }
 
+function RegistrationLink({ election }: { election: ElectionDetail }) {
+  const form = useQuery({
+    queryKey: ["elcom", "voter-form", election.id],
+    queryFn: () => api<FormOut>(`/elcom/elections/${election.id}/voter-form`),
+  });
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return (
+    <Card
+      title="Registration link"
+      description={form.data?.accepting ? "Students can register now." : "Registration is closed."}
+      actions={
+        <Link href={`/elcom/elections/${election.id}/voter-form`} className={buttonClass("ghost", "min-h-9")}>
+          Manage
+        </Link>
+      }
+    >
+      <CopyField value={`${origin}/e/${election.slug}/register`} label="Registration link" />
+    </Card>
+  );
+}
+
 function TimelineItem({ label, at, note }: { label: string; at?: string | null; note?: string | null }) {
   if (!at) return null;
   return (
-    <li>
-      <span className="font-medium text-neutral-900">{label}</span>{" "}
-      <span className="text-neutral-600">{formatDateTime(at)}</span>
-      {note && <p className="text-neutral-600">“{note}”</p>}
+    <li className="relative pl-5">
+      <span aria-hidden className="absolute top-1.5 left-0 size-[7px] rounded-full bg-neutral-400 ring-4 ring-surface" />
+      <p className="text-neutral-950">{label}</p>
+      <p className="text-[0.8125rem] tabular-nums text-neutral-500">{formatDateTime(at)}</p>
+      {note && <p className="mt-0.5 text-neutral-600">“{note}”</p>}
     </li>
   );
 }
@@ -101,11 +119,11 @@ const STEPS = [
   { title: "Ballot", text: "Positions and their candidates.", tab: "ballot", codes: ["positions", "candidates", "seats"] },
   {
     title: "Voting rules",
-    text: "Voting mode, opening and closing times, matric format.",
+    text: "Voting mode and accepted matric codes.",
     tab: "settings",
-    codes: ["voting_mode", "open_mode_ack", "schedule_set", "opens_in_future", "window_length", "matric_pattern"],
+    codes: ["voting_mode", "open_mode_ack", "matric_pattern"],
   },
-  { title: "Registration", text: "The form students fill in, and when it is open.", tab: "voter-form", codes: ["registration_window"] },
+  { title: "Registration", text: "The form students fill in. It is open from the start.", tab: "voter-form", codes: ["registration_window"] },
 ] as const;
 
 function Readiness({ election }: { election: ElectionDetail }) {
@@ -128,30 +146,30 @@ function Readiness({ election }: { election: ElectionDetail }) {
   const current = steps.findIndex((step) => !step.done);
 
   return (
-    <Card title="Set up your election" description="Finish each step, then schedule. Students see nothing until you schedule.">
-      <ol className="space-y-3">
+    <Card title="Set up your election" description="Finish each step, then schedule. Only the registration link works before you schedule.">
+      <ol className="-mx-2 space-y-1">
         {steps.map((step, i) => (
-          <li key={step.title} className={`flex gap-3 rounded-2xl p-3 ${i === current ? "bg-brand-50 ring-1 ring-brand-100" : ""}`}>
+          <li key={step.title} className={`flex items-center gap-3 rounded-2xl p-2.5 ${i === current ? "bg-neutral-50 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-neutral-950)_7%,transparent)]" : ""}`}>
             <StepDot state={step.done ? "done" : i === current ? "current" : "todo"} n={i + 1} />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-neutral-950">{step.title}</p>
-              <p className="text-sm text-neutral-600">{step.done ? "Done." : (step.problem ?? step.text)}</p>
+              <p className="font-medium text-neutral-950">{step.title}</p>
+              <p className="text-[0.8125rem] text-neutral-600">{step.done ? "Done" : (step.problem ?? step.text)}</p>
             </div>
             <Link
               href={`/elcom/elections/${election.id}/${step.tab}`}
-              className={buttonClass(i === current ? "primary" : "secondary", "min-h-10 shrink-0 self-center")}
+              className={buttonClass(i === current ? "primary" : step.done ? "ghost" : "secondary", "min-h-10 shrink-0 sm:min-h-9")}
             >
               {step.done ? "Edit" : "Open"}
             </Link>
           </li>
         ))}
-        <li className={`flex gap-3 rounded-2xl p-3 ${readiness.data.ready ? "bg-brand-50 ring-1 ring-brand-100" : ""}`}>
+        <li className={`flex items-center gap-3 rounded-2xl p-2.5 ${readiness.data.ready ? "bg-neutral-50 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-neutral-950)_7%,transparent)]" : ""}`}>
           <StepDot state={readiness.data.ready ? "current" : "todo"} n={steps.length + 1} />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-neutral-950">Schedule</p>
-            <p className="text-sm text-neutral-600">
+            <p className="font-medium text-neutral-950">Schedule</p>
+            <p className="text-[0.8125rem] text-neutral-600">
               {readiness.data.ready
-                ? "Everything is ready. Use Schedule election above: voting then opens and closes on time by itself."
+                ? "Everything is ready. Schedule to make the election public, then press Start voting when it is time."
                 : "Available once the steps above are done."}
             </p>
           </div>
@@ -164,17 +182,15 @@ function Readiness({ election }: { election: ElectionDetail }) {
 function StepDot({ state, n }: { state: "done" | "current" | "todo"; n: number }) {
   if (state === "done") {
     return (
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-500 text-white" aria-label="Done">
-        <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden>
-          <path d="M4.5 10.5l3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white" aria-label="Done">
+        <Icon name="check" className="size-4" />
       </span>
     );
   }
   return (
     <span
-      className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-        state === "current" ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"
+      className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-medium tabular-nums ${
+        state === "current" ? "bg-surface text-brand-600 shadow-[inset_0_0_0_1.5px_var(--color-brand-500)]" : "bg-neutral-100 text-neutral-500"
       }`}
     >
       {n}

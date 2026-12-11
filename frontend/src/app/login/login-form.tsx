@@ -75,7 +75,7 @@ export function LoginForm() {
         />
       </Field>
       {needsCode && (
-        <Field label="Authenticator code" htmlFor="totp" hint="The 6-digit code from your authenticator app.">
+        <Field label="Authenticator code" htmlFor="totp" hint="The 6-digit code from your authenticator app">
           <Input
             id="totp"
             inputMode="numeric"
@@ -90,13 +90,14 @@ export function LoginForm() {
       )}
       <Button
         type="submit"
-        className="w-full"
+        variant="dark"
+        className="min-h-14 w-full text-base sm:min-h-12"
         loading={login.isPending}
         disabled={!username || !password || (needsCode && code.length < 6)}
       >
         Sign in
       </Button>
-      <p className="text-xs text-neutral-600">
+      <p className="border-t border-neutral-950/[0.06] pt-4 text-[0.8125rem] text-neutral-600">
         Forgot your password? Ask the System Administrator for a reset link.
       </p>
     </form>

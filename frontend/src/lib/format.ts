@@ -1,14 +1,34 @@
 // All timestamps are stored in UTC and shown in West Africa Time.
 const TIME_ZONE = "Africa/Lagos";
 
-const dateTime = new Intl.DateTimeFormat("en-NG", {
+const parts = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
-  dateStyle: "medium",
-  timeStyle: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
 });
 
-export function formatDateTime(value: string | null | undefined): string {
-  return value ? dateTime.format(new Date(value)) : "—";
+function pick(value: string | Date) {
+  const out: Record<string, string> = {};
+  for (const p of parts.formatToParts(typeof value === "string" ? new Date(value) : value)) out[p.type] = p.value;
+  return out;
+}
+
+/** dd/mm/yyyy in West Africa Time. */
+export function formatDate(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const p = pick(value);
+  return `${p.day}/${p.month}/${p.year}`;
+}
+
+/** dd/mm/yyyy, HH:mm in West Africa Time. */
+export function formatDateTime(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const p = pick(value);
+  return `${p.day}/${p.month}/${p.year}, ${p.hour}:${p.minute}`;
 }
 
 export function formatRelative(value: string | null | undefined): string {

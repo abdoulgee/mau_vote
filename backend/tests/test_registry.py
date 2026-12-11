@@ -56,8 +56,18 @@ def test_every_election_has_a_default_form(naits_client: TestClient) -> None:
     form = naits_client.get(f"{ELECTIONS}/{eid}/voter-form").json()
     assert [f["field_key"] for f in form["fields"]] == ["matric", "full_name"]
     assert [f["system_role"] for f in form["fields"]] == ["MATRIC", "FULL_NAME"]
-    assert form["status"] == "DRAFT"
-    assert form["accepting"] is False
+    # Registry mode and an open form from the start: the link works at once.
+    assert form["status"] == "OPEN"
+    assert form["accepting"] is True
+
+
+def test_students_can_register_while_election_is_a_draft(
+    naits_client: TestClient, client: TestClient
+) -> None:
+    election = create_election(naits_client)
+    assert election["status"] == "DRAFT"
+    result = register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello")
+    assert result["status"] == "PENDING"
 
 
 def test_form_builder_validation(naits_client: TestClient) -> None:
@@ -80,9 +90,10 @@ def test_registration_requires_open_form_and_registry_mode(
     naits_client: TestClient, client: TestClient
 ) -> None:
     election = ready_election(naits_client)
+    naits_client.post(f"{ELECTIONS}/{election['id']}/voter-form/close")
     response = client.post(
         f"{PUBLIC}/{election['slug']}/registrations",
-        json={"answers": {"matric": "IFT/23U/2032", "full_name": "Amina Bello"}},
+        json={"answers": {"matric": "IFT/23U/1234", "full_name": "Amina Bello"}},
     )
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "REGISTRATION_CLOSED"
@@ -107,21 +118,21 @@ def test_register_and_check_status(naits_client: TestClient, client: TestClient)
     result = register_student(
         client,
         election["slug"],
-        " ift/23u/2032 ",
+        " ift/23u/1234 ",
         "  Amina   Bello ",
         level="200",
         phone="0803 123 4567",
         email="Amina@Example.com",
     )
     assert result["status"] == "PENDING"
-    assert result["matric"] == "IFT/23U/2032"
+    assert result["matric"] == "IFT/23U/1234"
     assert result["full_name"] == "Amina Bello"
     code = result["voting_code"]
     assert len(code) == 14 and code[4] == code[9] == "-"
 
     status = client.post(
         f"{PUBLIC}/{election['slug']}/registrations/status",
-        json={"matric": "IFT/23U/2032", "voting_code": code.lower().replace("-", " ")},
+        json={"matric": "IFT/23U/1234", "voting_code": code.lower().replace("-", " ")},
     ).json()
     assert status == {
         "status": "PENDING",
@@ -131,7 +142,7 @@ def test_register_and_check_status(naits_client: TestClient, client: TestClient)
     }
     wrong = client.post(
         f"{PUBLIC}/{election['slug']}/registrations/status",
-        json={"matric": "IFT/23U/2032", "voting_code": "AAAA-BBBB-CCCC"},
+        json={"matric": "IFT/23U/1234", "voting_code": "AAAA-BBBB-CCCC"},
     )
     assert wrong.status_code == 404
 
@@ -146,12 +157,12 @@ def test_registration_validation(naits_client: TestClient, client: TestClient) -
     election = _setup(naits_client)
     url = f"{PUBLIC}/{election['slug']}/registrations"
     cases = [
-        ({"matric": "CSC/23U/2032", "full_name": "Visitor", "level": "100"}, "matric"),
-        ({"matric": "IFT/23U/2032", "level": "100"}, "full_name"),
-        ({"matric": "IFT/23U/2032", "full_name": "A B", "level": "900"}, "level"),
-        ({"matric": "IFT/23U/2032", "full_name": "A B", "level": "100", "phone": "12"}, "phone"),
-        ({"matric": "IFT/23U/2032", "full_name": "A B", "level": "100", "email": "nope"}, "email"),
-        ({"matric": "IFT/23U/2032", "full_name": "A B", "level": "100", "extra": "x"}, "extra"),
+        ({"matric": "CSC/23U/1234", "full_name": "Visitor", "level": "100"}, "matric"),
+        ({"matric": "IFT/23U/1234", "level": "100"}, "full_name"),
+        ({"matric": "IFT/23U/1234", "full_name": "A B", "level": "900"}, "level"),
+        ({"matric": "IFT/23U/1234", "full_name": "A B", "level": "100", "phone": "12"}, "phone"),
+        ({"matric": "IFT/23U/1234", "full_name": "A B", "level": "100", "email": "nope"}, "email"),
+        ({"matric": "IFT/23U/1234", "full_name": "A B", "level": "100", "extra": "x"}, "extra"),
     ]
     for answers, bad_field in cases:
         response = client.post(url, json={"answers": answers})
@@ -163,28 +174,28 @@ def test_duplicate_registration_and_reregistration_after_rejection(
     naits_client: TestClient, client: TestClient
 ) -> None:
     election = _setup(naits_client)
-    register_student(client, election["slug"], "IFT/23U/2032", "Impostor", level="100")
+    register_student(client, election["slug"], "IFT/23U/1234", "Impostor", level="100")
     duplicate = client.post(
         f"{PUBLIC}/{election['slug']}/registrations",
-        json={"answers": {"matric": "IFT/23U/2032", "full_name": "Amina Bello", "level": "100"}},
+        json={"answers": {"matric": "IFT/23U/1234", "full_name": "Amina Bello", "level": "100"}},
     )
     assert duplicate.json()["error"]["code"] == "ALREADY_REGISTERED"
 
-    vid = voter_id(naits_client, election["id"], "IFT/23U/2032")
+    vid = voter_id(naits_client, election["id"], "IFT/23U/1234")
     rejected = naits_client.post(
         f"{ELECTIONS}/{election['id']}/voters/{vid}/reject",
         json={"reason": "Not the real student (verified in person)"},
     ).json()
     assert rejected["status"] == "REJECTED"
-    register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
+    register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
 
 
 def test_approval_creates_entitlement_and_rejection_revokes_it(
     naits_client: TestClient, client: TestClient, db: Session
 ) -> None:
     election = _setup(naits_client)
-    register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
-    vid = voter_id(naits_client, election["id"], "IFT/23U/2032")
+    register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
+    vid = voter_id(naits_client, election["id"], "IFT/23U/1234")
 
     approved = naits_client.post(f"{ELECTIONS}/{election['id']}/voters/{vid}/approve").json()
     assert approved["status"] == "ELIGIBLE"
@@ -205,9 +216,9 @@ def test_cannot_reject_someone_who_already_voted(
     naits_client: TestClient, client: TestClient, db: Session
 ) -> None:
     election = _setup(naits_client, auto_approve=True)
-    result = register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
+    result = register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
     assert result["status"] == "ELIGIBLE"  # auto-approve
-    vid = voter_id(naits_client, election["id"], "IFT/23U/2032")
+    vid = voter_id(naits_client, election["id"], "IFT/23U/1234")
     db.execute(
         update(VotingEntitlement)
         .where(VotingEntitlement.submission_id == vid)
@@ -229,19 +240,19 @@ def test_cannot_reject_someone_who_already_voted(
 
 def test_reissue_code(naits_client: TestClient, client: TestClient, db: Session) -> None:
     election = _setup(naits_client)
-    old = register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
-    vid = voter_id(naits_client, election["id"], "IFT/23U/2032")
+    old = register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
+    vid = voter_id(naits_client, election["id"], "IFT/23U/1234")
     new = naits_client.post(f"{ELECTIONS}/{election['id']}/voters/{vid}/reissue-code").json()
     url = f"{PUBLIC}/{election['slug']}/registrations/status"
     assert (
         client.post(
-            url, json={"matric": "IFT/23U/2032", "voting_code": old["voting_code"]}
+            url, json={"matric": "IFT/23U/1234", "voting_code": old["voting_code"]}
         ).status_code
         == 404
     )
     assert (
         client.post(
-            url, json={"matric": "IFT/23U/2032", "voting_code": new["voting_code"]}
+            url, json={"matric": "IFT/23U/1234", "voting_code": new["voting_code"]}
         ).status_code
         == 200
     )
@@ -280,7 +291,7 @@ def test_schema_locks_after_first_registration(
     naits_client: TestClient, client: TestClient
 ) -> None:
     election = _setup(naits_client)
-    register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
+    register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
     eid = election["id"]
     assert naits_client.get(f"{ELECTIONS}/{eid}/voter-form").json()["locked"] is True
 
@@ -334,7 +345,7 @@ def test_mode_and_deletion_locked_after_registrations(
     naits_client: TestClient, client: TestClient
 ) -> None:
     election = _setup(naits_client)
-    register_student(client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100")
+    register_student(client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100")
     eid = election["id"]
     mode = naits_client.patch(f"{ELECTIONS}/{eid}", json={"voting_mode": "OPEN"})
     assert mode.json()["error"]["code"] == "MODE_LOCKED"
@@ -356,7 +367,7 @@ def test_export_is_audited_and_formula_safe(
     register_student(
         client,
         election["slug"],
-        "IFT/23U/2032",
+        "IFT/23U/1234",
         "=HYPERLINK(evil)",
         level="100",
         phone="08031234567",
@@ -381,9 +392,9 @@ def test_reveal_is_audited_and_admin_read_only(
 ) -> None:
     election = _setup(naits_client)
     register_student(
-        client, election["slug"], "IFT/23U/2032", "Amina Bello", level="100", phone="08031234567"
+        client, election["slug"], "IFT/23U/1234", "Amina Bello", level="100", phone="08031234567"
     )
-    vid = voter_id(naits_client, election["id"], "IFT/23U/2032")
+    vid = voter_id(naits_client, election["id"], "IFT/23U/1234")
     revealed = admin_client.post(
         f"/api/v1/admin/elections/{election['id']}/voters/{vid}/reveal"
     ).json()
@@ -403,7 +414,7 @@ def test_reveal_is_audited_and_admin_read_only(
 def test_registration_rate_limited_per_matric(naits_client: TestClient, client: TestClient) -> None:
     election = _setup(naits_client)
     url = f"{PUBLIC}/{election['slug']}/registrations"
-    body = {"answers": {"matric": "IFT/23U/2032", "full_name": "Amina Bello", "level": "100"}}
+    body = {"answers": {"matric": "IFT/23U/1234", "full_name": "Amina Bello", "level": "100"}}
     statuses = [client.post(url, json=body).status_code for _ in range(7)]
     assert statuses[0] == 201
     assert statuses[-1] == 429

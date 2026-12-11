@@ -77,9 +77,9 @@ def test_candidate_matric_rules(naits_client: TestClient) -> None:
     president = add_position(naits_client, eid, "President")
     pro = add_position(naits_client, eid, "PRO")
     created = add_candidate(
-        naits_client, eid, president["id"], "Amina Bello", matric=" ift/23u/2032 ", level="300"
+        naits_client, eid, president["id"], "Amina Bello", matric=" ift/23u/1234 ", level="300"
     )
-    assert created["matric"] == "IFT/23U/2032"
+    assert created["matric"] == "IFT/23U/1234"
 
     wrong_dept = naits_client.post(
         f"{ELECTIONS}/{eid}/candidates",
@@ -89,7 +89,7 @@ def test_candidate_matric_rules(naits_client: TestClient) -> None:
 
     twice = naits_client.post(
         f"{ELECTIONS}/{eid}/candidates",
-        json={"position_id": pro["id"], "full_name": "Amina Again", "matric": "IFT/23U/2032"},
+        json={"position_id": pro["id"], "full_name": "Amina Again", "matric": "IFT/23U/1234"},
     )
     assert twice.json()["error"]["code"] == "CANDIDATE_MATRIC_TAKEN"
 

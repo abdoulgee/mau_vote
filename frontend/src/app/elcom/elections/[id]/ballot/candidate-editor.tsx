@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
-import { Avatar } from "@/components/elections";
+import { PhotoPicker } from "@/components/photo-picker";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
 import { api, errorMessage, type CandidateOut, type ElectionDetail } from "@/lib/api";
 import { useRefreshElection } from "@/lib/elections";
@@ -85,6 +85,17 @@ export function CandidateEditor({
           <Alert tone="error">{errorMessage(error)}</Alert>
         </div>
       )}
+      <div className="sm:col-span-2">
+        <PhotoPicker
+          id={`photo-${key}`}
+          name={fullName}
+          currentUrl={candidate?.photo_url}
+          value={photo}
+          onChange={setPhoto}
+          onRemoveCurrent={candidate ? () => removePhoto.mutate() : undefined}
+          removing={removePhoto.isPending}
+        />
+      </div>
       <Field label="Full name" htmlFor={`name-${key}`}>
         <Input id={`name-${key}`} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </Field>
@@ -98,7 +109,7 @@ export function CandidateEditor({
       >
         <Input
           id={`matric-${key}`}
-          placeholder={`${election.department_code}/23U/2032`}
+          placeholder={`${election.department_code}/23U/1234`}
           value={matric}
           onChange={(e) => setMatric(e.target.value)}
         />
@@ -117,18 +128,6 @@ export function CandidateEditor({
           />
         </Field>
       </div>
-      <Field label="Photo (optional)" htmlFor={`photo-${key}`} hint="JPEG, PNG or WebP, up to 2 MB.">
-        <div className="flex items-center gap-3">
-          {candidate?.photo_url && !photo && <Avatar name={fullName} photoUrl={candidate.photo_url} size={40} />}
-          <input
-            id={`photo-${key}`}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="text-sm"
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-          />
-        </div>
-      </Field>
       {candidate && (
         <Field label="Position" htmlFor={`position-${key}`}>
           <Select id={`position-${key}`} value={position} onChange={(e) => setPosition(e.target.value)}>
@@ -147,11 +146,6 @@ export function CandidateEditor({
         <Button type="button" variant="secondary" onClick={onDone}>
           Cancel
         </Button>
-        {candidate?.photo_url && (
-          <Button type="button" variant="ghost" loading={removePhoto.isPending} onClick={() => removePhoto.mutate()}>
-            Remove photo
-          </Button>
-        )}
         {candidate && (
           <Button type="button" variant="ghost" loading={remove.isPending} onClick={() => remove.mutate()}>
             Remove candidate

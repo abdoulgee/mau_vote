@@ -184,7 +184,7 @@ def upgrade() -> None:
             (form_id, field_key, system_role, field_type, label, placeholder, help_text,
              required, display_order)
         SELECT id, 'matric', 'MATRIC'::form_system_role, 'TEXT'::form_field_type, 'Matric number',
-               'e.g. IFT/23U/2032', NULL, true, 0
+               'e.g. IFT/23U/1234', NULL, true, 0
         FROM new_forms
         UNION ALL
         SELECT id, 'full_name', 'FULL_NAME'::form_system_role, 'TEXT'::form_field_type, 'Full name', NULL,

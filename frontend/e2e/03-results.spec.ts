@@ -10,9 +10,9 @@ test("ELCOM closes voting, verifies and publishes; the public sees the winners",
   await signIn(page, elcom.username, elcom.password);
   await expect(page).toHaveURL(/\/elcom$/);
   await page.goto(`/elcom/elections/${electionId}`);
-  await page.getByRole("button", { name: "Close voting early" }).click();
-  await page.getByLabel("Reason (recorded in the audit log)").fill("End-to-end test run");
   await page.getByRole("button", { name: "Close voting", exact: true }).click();
+  await page.getByLabel("Note for the audit log (optional)").fill("End-to-end test run");
+  await page.getByRole("button", { name: "Yes, close voting" }).click();
 
   // The worker seals and counts the ballots in the background.
   await page.goto(`/elcom/elections/${electionId}/results`);
@@ -37,7 +37,7 @@ test("ELCOM closes voting, verifies and publishes; the public sees the winners",
   // The printable report (Print / Save as PDF): no navigation, a titled heading, the fingerprints.
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText(/^Official results, published/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "← Election page" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Election page" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Print / Save as PDF" })).toBeHidden();
   await page.pdf({ path: test.info().outputPath("results.pdf"), format: "A4" });
 });

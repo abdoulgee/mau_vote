@@ -95,9 +95,12 @@ def main() -> None:
             if not (FRONTEND / "node_modules").exists():
                 print("Installing frontend dependencies (first run)…")
                 subprocess.run([npm, "ci"], cwd=FRONTEND, check=True)
+            # Local runs are plain http (also from a phone on the Wi-Fi): tell the
+            # web app not to make browsers upgrade its files to https.
+            web_env = {**os.environ, "FORCE_COLOR": "1", "MV_LOCAL_HTTP": "1"}
             if fast:
                 print("Building the web app for --fast (about a minute)…")
-                if subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=False).returncode != 0:
+                if subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=False, env=web_env).returncode != 0:
                     print("The web build failed; see the errors above.")
                     backend.terminate()
                     return
@@ -108,7 +111,7 @@ def main() -> None:
                 stderr=subprocess.STDOUT,
                 text=True,
                 bufsize=1,
-                env={**os.environ, "FORCE_COLOR": "1"},
+                env=web_env,
             )
             threading.Thread(target=pump, args=(web.stdout,), daemon=True).start()
             processes.append(web)

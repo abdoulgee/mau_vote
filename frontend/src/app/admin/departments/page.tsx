@@ -29,7 +29,7 @@ export default function DepartmentsPage() {
     <>
       <PageHeader
         title="Departments"
-        description="Each department is run by its management body, which acts as its ELCOM."
+        description="Each department is run by its management body, which acts as its ELCOM"
         actions={!creating && <Button onClick={() => setCreating(true)}>New department</Button>}
       />
 
@@ -58,7 +58,7 @@ export default function DepartmentsPage() {
           <>
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
               <table className="stack-table min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-neutral-600">
+                <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
                   <tr>
                     <th className="px-5 py-2 font-medium">Code</th>
                     <th className="px-5 py-2 font-medium">Department</th>
@@ -67,11 +67,11 @@ export default function DepartmentsPage() {
                     <th className="px-5 py-2 font-medium">Last sign-in</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-neutral-950/[0.06]">
                   {departments.data.items.map((dept) => (
                     <tr key={dept.id} className="hover:bg-neutral-50">
                       <td data-primary className="px-5 py-3 font-semibold">
-                        <Link href={`/admin/departments/${dept.id}`} className="text-brand-800 hover:underline">
+                        <Link href={`/admin/departments/${dept.id}`} className="text-neutral-950 hover:text-brand-700">
                           {dept.code}
                         </Link>
                       </td>

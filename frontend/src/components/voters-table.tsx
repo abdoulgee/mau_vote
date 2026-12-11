@@ -136,10 +136,10 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           setFilter(active ? { status: "", voted: "", disputed: "" } : { status: "", voted: "", disputed: "", ...next });
           setPage(1);
         }}
-        className={`rounded-2xl px-3.5 py-2.5 text-left ${active ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white shadow-card hover:ring-1 hover:ring-neutral-300"}`}
+        className={`rounded-3xl px-3.5 py-2.5 text-left ${active ? "bg-brand-50 ring-2 ring-brand-500" : "bg-surface shadow-card hover:ring-1 hover:ring-neutral-300"}`}
       >
         <span className="block text-xs text-neutral-600">{label}</span>
-        <span className="block text-lg font-semibold tabular-nums">{value ?? "—"}</span>
+        <span className="block text-xl font-medium tabular-nums">{value ?? "—"}</span>
       </button>
     );
   };
@@ -221,7 +221,7 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
           <>
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
               <table className="stack-table min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-neutral-600">
+                <thead className="border-b border-neutral-950/[0.07] bg-neutral-50 text-[0.8125rem] text-neutral-600">
                   <tr>
                     {canReview && (
                       <th className="px-5 py-2">
@@ -244,9 +244,9 @@ export function VotersTable({ area, electionId, canReview }: { area: "elcom" | "
                     <th className="px-3 py-2 font-medium" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-neutral-950/[0.06]">
                   {voters.data.items.map((v) => (
-                    <tr key={v.id} className="align-top hover:bg-neutral-50">
+                    <tr key={v.id} className="align-middle">
                       {canReview && (
                         <td data-label="Select" className="px-5 py-2.5">
                           <input

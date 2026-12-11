@@ -118,19 +118,18 @@ export default function DepartmentDetailPage() {
 
   return (
     <>
-      <Link href="/admin/departments" className="text-sm text-brand-700 hover:underline">
-        ← All departments
-      </Link>
       <PageHeader
-        title={`${d.code} — ${d.name}`}
+        back={{ href: "/admin/departments", label: "All departments" }}
+        meta={<span className="font-mono">{d.code}</span>}
+        title={d.name}
         description={`Management (ELCOM): ${d.management_name}`}
-        actions={<AccountBadge dept={d} />}
+        actions={<div><AccountBadge dept={d} /></div>}
       />
 
       {resetLink && (
         <Card className="mb-6" title="New one-time link">
           <div className="space-y-3">
-            <Alert tone="warning" title="Copy this link now. It will not be shown again.">
+            <Alert tone="warning" title="Copy this link now. It will not be shown again">
               Hand it privately to {d.management_name}. It expires {formatDateTime(resetLink.expires_at)}.
             </Alert>
             <CopyField value={resetLink.link} label="Password link" />
@@ -207,10 +206,10 @@ export default function DepartmentDetailPage() {
 
       <Card className="mt-6" title="Elections">
         {elections.data && elections.data.items.length > 0 ? (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-neutral-950/[0.06]">
             {elections.data.items.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <Link href={`/admin/elections/${e.id}`} className="font-medium text-neutral-900 hover:underline">
+                <Link href={`/admin/elections/${e.id}`} className="font-medium text-neutral-950 hover:text-brand-700">
                   {e.title} <span className="font-normal text-neutral-600">({e.year})</span>
                 </Link>
                 <StatusBadge status={e.status} />

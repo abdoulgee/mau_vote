@@ -1011,6 +1011,26 @@
         "title": "CheckInRequest",
         "type": "object"
       },
+      "CloseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CloseRequest",
+        "type": "object"
+      },
       "DepartmentCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1800,7 +1820,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 5,
+                "maxItems": 4,
                 "minItems": 1,
                 "type": "array"
               },
@@ -7631,7 +7651,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__elections__schemas__ReasonRequest"
+                "$ref": "#/components/schemas/CloseRequest"
               }
             }
           },

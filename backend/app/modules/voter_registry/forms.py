@@ -21,7 +21,13 @@ REGISTRATION_STATUSES = (ElectionStatus.DRAFT, ElectionStatus.SCHEDULED)
 
 
 def create_default_form(db: Session, election: Election) -> VoterForm:
-    form = VoterForm(election_id=election.id, title=f"{election.title} — voter registration")
+    # Open from the start: students can register as soon as the election
+    # exists, until the ELCOM closes registration or voting starts.
+    form = VoterForm(
+        election_id=election.id,
+        title=f"{election.title} — voter registration",
+        status=FormStatus.OPEN,
+    )
     db.add(form)
     db.flush()
     for order, spec in enumerate(default_fields()):

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { StatusBadge, VotingWindow } from "@/components/elections";
+import { Icon } from "@/components/icons";
 import { Alert, Button, Card, EmptyState, Field, Input, Loading, PageHeader } from "@/components/ui";
 import { api, errorMessage, type ElectionDetail, type ElectionSummary, type Page } from "@/lib/api";
 
@@ -20,8 +21,8 @@ export default function ElcomElectionsPage() {
     <>
       <PageHeader
         title="Elections"
-        description="Create an election, set up its ballot, then schedule it."
-        actions={!creating && <Button onClick={() => setCreating(true)}>New election</Button>}
+        description="Create an election, set up its ballot, then schedule it"
+        actions={!creating && <Button onClick={() => setCreating(true)}><Icon name="plus" className="size-4" />New election</Button>}
       />
       {creating && <CreateElection onClose={() => setCreating(false)} />}
       <Card>
@@ -32,14 +33,14 @@ export default function ElcomElectionsPage() {
         ) : elections.data.items.length === 0 ? (
           <EmptyState title="No elections yet" text="Start with New election: add positions and candidates, then set the dates." />
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="-my-2 divide-y divide-neutral-950/[0.06]">
             {elections.data.items.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
-                  <Link href={`/elcom/elections/${e.id}`} className="font-medium text-neutral-900 hover:underline">
+                  <Link href={`/elcom/elections/${e.id}`} className="font-medium text-neutral-950 hover:text-brand-700">
                     {e.title}
                   </Link>
-                  <p className="text-sm text-neutral-600">
+                  <p className="mt-0.5 text-[0.8125rem] tabular-nums text-neutral-500">
                     {e.year} · {e.positions_count} positions · {e.candidates_count} candidates ·{" "}
                     <VotingWindow opensAt={e.opens_at} closesAt={e.closes_at} />
                   </p>
