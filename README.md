@@ -283,3 +283,4 @@ restricted `mv_app` database role. The worker uses the owner role only to VACUUM
 election. PostgreSQL and Redis are not reachable from outside. With Cloudflare in front, set Nginx
 `real_ip` so rate limits see client addresses. Turnstile is enabled by setting
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `MV_TURNSTILE_SECRET`. Do not deploy while an election is open.
+# mau_vote
