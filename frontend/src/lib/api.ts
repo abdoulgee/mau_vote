@@ -13,6 +13,7 @@ export type AuditLogOut = Schemas["AuditLogOut"];
 export type ChainVerificationOut = Schemas["ChainVerificationOut"];
 export type AdminDashboardOut = Schemas["AdminDashboardOut"];
 export type ElcomDashboardOut = Schemas["ElcomDashboardOut"];
+export type ElcomDepartmentOut = Schemas["ElcomDepartmentOut"];
 export type ElectionStatus = Schemas["ElectionSummary"]["status"];
 export type VotingMode = NonNullable<Schemas["ElectionSummary"]["voting_mode"]>;
 export type ElectionSummary = Schemas["ElectionSummary"];
@@ -46,6 +47,10 @@ export type SettingsUpdate = Schemas["SettingsUpdate"];
 export type OversightRow = Schemas["OversightRow"];
 export type ParticipationRow = Schemas["ParticipationRow"];
 export type RegistryStatsOut = Schemas["RegistryStatsOut"];
+export type UniversityOut = Schemas["UniversityOut"];
+export type UniversityUpdate = Schemas["UniversityUpdate"];
+export type PersonOut = Schemas["PersonOut"];
+export type PersonGroup = PersonOut["group"];
 export type Page<T> = { items: T[]; total: number; page: number; page_size: number };
 
 export class ApiError extends Error {

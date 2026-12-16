@@ -7,22 +7,20 @@
 
 import { InkTick } from "./icons";
 
-const BLUE = "#3d4bf5";
+const TERRACOTTA = "#d07348"; // MAU primary, from mau.edu.ng
+const GOLD = "#f5d060";
 
-/** The logo: an ink tick going into a ballot slot, flat on royal blue. */
+/**
+ * The logo mark: an "M" (Modibbo Adama University) whose last stroke rises
+ * into a tick (the vote), with a gold dot for the ballot cast. Master files
+ * and exports live in /branding at the repository root.
+ */
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="16" fill={BLUE} />
-      <path
-        d="M9.2 14.6c1.5 1 2.9 2.5 4 4.2.3.4.8.4 1-.1 1.9-4 4.6-7.3 8.6-9.8"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="9.5" y="22.5" width="13" height="2.2" rx="1.1" fill="#a6f17c" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <rect width="64" height="64" rx="18" fill={TERRACOTTA} />
+      <path d="M17 45V21.5L30.5 38 49 16" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="49" cy="45" r="4.5" fill={GOLD} />
     </svg>
   );
 }
@@ -88,7 +86,7 @@ export function HeroCards({ className = "" }: { className?: string }) {
       </div>
 
       {/* Results chip, bottom right */}
-      <div className="absolute right-2 -bottom-6 rotate-[5deg] rounded-full bg-coral px-4 py-2.5 text-ink shadow-[0_16px_40px_rgb(0_0_0/0.4)] sm:right-6">
+      <div className="absolute right-2 -bottom-6 rotate-[5deg] rounded-full bg-sand px-4 py-2.5 text-ink shadow-[0_16px_40px_rgb(0_0_0/0.4)] sm:right-6">
         <p className="font-display text-sm font-semibold">Results in seconds</p>
       </div>
     </div>
@@ -110,8 +108,8 @@ export function EmptyArt({ className = "h-20" }: { className?: string }) {
   // Three tilted poll cards in the palette, empty.
   return (
     <svg viewBox="0 0 120 96" className={className} aria-hidden>
-      <rect x="22" y="22" width="56" height="64" rx="14" fill="#e57a5c" transform="rotate(-10 50 54)" />
-      <rect x="44" y="16" width="56" height="64" rx="14" fill="#3d4bf5" transform="rotate(8 72 48)" />
+      <rect x="22" y="22" width="56" height="64" rx="14" fill="#ecdcc8" transform="rotate(-10 50 54)" />
+      <rect x="44" y="16" width="56" height="64" rx="14" fill={TERRACOTTA} transform="rotate(8 72 48)" />
       <rect x="32" y="12" width="56" height="64" rx="14" fill="#6fc7a3" />
       <rect x="42" y="50" width="36" height="9" rx="4.5" fill="#0b0b0c" />
       <rect x="42" y="62" width="36" height="9" rx="4.5" fill="#0b0b0c" opacity=".35" />

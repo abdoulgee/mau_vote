@@ -1,4 +1,4 @@
-"""Candidate photo storage.
+"""Photo storage (candidates and university officers).
 
 Uploads are never stored as received: they are decoded with Pillow, size-capped
 and re-encoded to WebP. That strips EXIF (which can contain GPS location) and
@@ -31,6 +31,10 @@ def media_url(relative_path: str | None) -> str | None:
 
 
 def save_candidate_photo(data: bytes) -> str:
+    return save_photo(data, "candidates")
+
+
+def save_photo(data: bytes, folder: str) -> str:
     if len(data) > get_settings().max_photo_bytes:
         raise AppError(413, "PHOTO_TOO_LARGE", "Photos must be 2 MB or smaller.")
     try:
@@ -48,7 +52,7 @@ def save_candidate_photo(data: bytes) -> str:
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as exc:
         raise AppError(422, "UNSUPPORTED_IMAGE", "This file is not a valid image.") from exc
 
-    relative = f"candidates/{secrets.token_hex(16)}.webp"
+    relative = f"{folder}/{secrets.token_hex(16)}.webp"
     target = _root() / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(buffer.getvalue())

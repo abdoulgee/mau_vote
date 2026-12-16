@@ -6,37 +6,44 @@
  * Built on two Dribbble references by Hatypo Studio, adopting their patterns
  * (not their assets):
  *   PingPoll by Faza Dzikrulloh   dribbble.com/shots/19893655
- *     black screens, electric-blue cards and stat tiles, lime result bars
+ *     black screens, bold colour cards and stat tiles, lime result bars
  *   Honestpoll by Zhofran Ardyan  dribbble.com/shots/20991822
  *     wide display type, mint / coral / citron cards, white pill buttons
+ *     (coral became MAU sand once the brand moved to MAU terracotta)
  *
  * Student pages are dark (wrap them in .theme-dark); the staff areas are the
  * light version of the same components, with a black sidebar and tab bar.
  *
- * brand    Electric blue (#3D4BF5): primary buttons, hero cards, stat tiles.
+ * brand    MAU terracotta, from mau.edu.ng (header #D07348, headings #5C2D0E).
+ *          brand-400 is the site's exact colour: logo tile, bars, other fills
+ *          without text. brand-500 is the same hue a step deeper so white text
+ *          on buttons and cards reads at 4.6:1. brand-900 is the site's brown.
  * volt     Lime: the winning bar, "yes", the selected candidate, live status.
- * mint / coral / citron  Position cards on ballots and results.
+ * mint / sand / citron  Position cards on ballots and results. Sand is the
+ *          cream of mau.edu.ng.
+ * coral    Rose red: cancelled or refused status only.
  * neutral  Text and surfaces. .theme-dark inverts the ramp, so neutral-950
  *          is always "the text colour" and neutral-100 "the page".
  * surface  Cards: white on light pages, near-black on dark ones.
  */
 @theme {
-  --color-brand-50: #eef0ff;
-  --color-brand-100: #e0e3ff;
-  --color-brand-200: #c5cafb;
-  --color-brand-300: #9fa6f9;
-  --color-brand-400: #6f79f6;
-  --color-brand-500: #3d4bf5;
-  --color-brand-600: #2633e0;
-  --color-brand-700: #1f2cc1;
-  --color-brand-800: #1c2592;
-  --color-brand-900: #161c6a;
-  --color-brand-950: #0e1244;
+  --color-brand-50: #fcf5f1;
+  --color-brand-100: #f7ebe3;
+  --color-brand-200: #efd3c2;
+  --color-brand-300: #e4ae8f;
+  --color-brand-400: #d07348;
+  --color-brand-500: #b85a2f;
+  --color-brand-600: #a7522b;
+  --color-brand-700: #8c4524;
+  --color-brand-800: #6e361c;
+  --color-brand-900: #5c2d0e;
+  --color-brand-950: #3a1c09;
 
   --color-volt: #a6f17c;
   --color-volt-strong: #7fd955;
   --color-mint: #6fc7a3;
-  --color-coral: #e57a5c;
+  --color-sand: #ecdcc8;
+  --color-coral: #f08a84;
   --color-citron: #d9e35f;
   --color-ink: #0b0b0c;
 
@@ -95,10 +102,10 @@
   --color-neutral-900: #f1f1f3;
   --color-neutral-950: #fafafa;
   --color-surface: #141416;
-  /* Blue used as text needs to be lighter on black. */
-  --color-brand-600: #8f98ff;
-  --color-brand-700: #a9b0ff;
-  --color-brand-800: #c3c8ff;
+  /* Terracotta used as text needs to be lighter on black. */
+  --color-brand-600: #eea47f;
+  --color-brand-700: #f3bc9e;
+  --color-brand-800: #f7d3bf;
   /* Status colours, re-tuned for black. */
   --color-red-50: #2a1212;
   --color-red-600: #ff6b6b;

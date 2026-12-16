@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any
 
-from pydantic import BeforeValidator, StringConstraints, model_validator
+from pydantic import BeforeValidator, Field, StringConstraints, model_validator
 
 from app.core.schemas import ResponseModel, StrictModel
 from app.modules.elections.schemas import ElectionSummary
@@ -68,6 +68,7 @@ class DepartmentOut(ResponseModel):
     id: uuid.UUID
     name: str
     code: str
+    extra_codes: list[str]
     management_name: str
     matric_pattern: str | None
     effective_matric_pattern: str
@@ -103,6 +104,7 @@ class ElcomDepartmentOut(ResponseModel):
     id: uuid.UUID
     name: str
     code: str
+    extra_codes: list[str]
     management_name: str
     effective_matric_pattern: str
 
@@ -112,3 +114,12 @@ class ElcomDashboardOut(ResponseModel):
     account: ElcomAccountSummary
     current_election: ElectionSummary | None
     elections_total: int
+
+
+# Extra matric codes besides the department's own (see Department.extra_codes).
+MAX_EXTRA_CODES = 3
+
+
+class DepartmentCodesUpdate(StrictModel):
+    # The service enforces MAX_EXTRA_CODES after removing duplicates.
+    extra_codes: Annotated[list[DepartmentCode], Field(max_length=10)]

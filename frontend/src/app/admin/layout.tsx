@@ -9,6 +9,7 @@ const NAV: NavItem[] = [
   { href: "/admin/candidates", label: "Candidates", icon: "people" },
   { href: "/admin/reports", label: "Reports", icon: "chart" },
   { href: "/admin/audit", label: "Audit log", icon: "list" },
+  { href: "/admin/university", label: "University", short: "MAU", icon: "university" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
   { href: "/admin/profile", label: "Profile & security", short: "Profile", icon: "user" },
 ];

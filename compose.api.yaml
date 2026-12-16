@@ -1,0 +1,112 @@
+# API-only VPS: the web app runs on Cloudflare Workers and the database on Supabase.
+# See docs/DEPLOY-CLOUDFLARE.md. Copy deploy/api.env.example to .env first.
+#
+#   docker compose -f compose.api.yaml build
+#   docker compose -f compose.api.yaml run --rm migrate
+#   docker compose -f compose.api.yaml up -d
+#   docker compose -f compose.api.yaml run --rm api python -m app.cli create-admin --username admin
+
+x-api-env: &api-env
+  MV_ENV: ${MV_ENV:-production}
+  # The web app's address (the Cloudflare domain students use), not this server's.
+  MV_APP_ORIGIN: ${MV_APP_ORIGIN:?set MV_APP_ORIGIN in .env}
+  MV_COOKIE_SECURE: ${MV_COOKIE_SECURE:-true}
+  MV_CSRF_SECRET: ${MV_CSRF_SECRET:?set MV_CSRF_SECRET in .env}
+  MV_DATABASE_URL: ${MV_DATABASE_URL:?set MV_DATABASE_URL in .env}
+  MV_MIGRATION_DATABASE_URL: ${MV_MIGRATION_DATABASE_URL:?set MV_MIGRATION_DATABASE_URL in .env}
+  MV_DB_POOL_SIZE: ${MV_DB_POOL_SIZE:-3}
+  MV_DB_MAX_OVERFLOW: ${MV_DB_MAX_OVERFLOW:-2}
+  MV_REDIS_URL: redis://redis:6379/0
+  MV_MEDIA_ROOT: /app/media
+  MV_PROXY_SECRET: ${MV_PROXY_SECRET:?set MV_PROXY_SECRET in .env (same value as the Worker secret)}
+  MV_VOTING_CODE_PEPPER: ${MV_VOTING_CODE_PEPPER:?set MV_VOTING_CODE_PEPPER in .env}
+  MV_DATA_ENCRYPTION_KEY: ${MV_DATA_ENCRYPTION_KEY:?set MV_DATA_ENCRYPTION_KEY in .env}
+  MV_TURNSTILE_SECRET: ${MV_TURNSTILE_SECRET:-}
+
+services:
+  redis:
+    image: docker.io/library/redis:7-alpine
+    restart: unless-stopped
+    # Rate-limit counters and short-lived voter sessions only: no persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb",
+              "--maxmemory-policy", "volatile-ttl"]
+    networks: [internal]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    volumes:
+      # Supabase's root certificate, so the database connection is verified
+      # (sslmode=verify-full, deploy/api.env.example).
+      - ./deploy/supabase/prod-ca-2021.crt:/etc/ssl/certs/supabase-ca.crt:ro,z
+    networks: [internal, edge]
+    profiles: [tools]
+
+  # 4 uvicorn workers (backend/Dockerfile). Database connections:
+  # 4 x (MV_DB_POOL_SIZE + MV_DB_MAX_OVERFLOW) here, plus the worker's.
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment: *api-env
+    volumes:
+      - media:/app/media
+      # Supabase's root certificate, so the database connection is verified
+      # (sslmode=verify-full, deploy/api.env.example).
+      - ./deploy/supabase/prod-ca-2021.crt:/etc/ssl/certs/supabase-ca.crt:ro,z
+    depends_on: [redis]
+    # `edge` gives the API a way out to Supabase; port 8000 is never published.
+    networks: [internal, edge]
+
+  # Opens and closes elections on schedule. Run exactly one.
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *api-env
+      # Owner role, used only for VACUUM after sealing an election (§10.4).
+      MV_MAINTENANCE_DATABASE_URL: ${MV_MIGRATION_DATABASE_URL}
+    volumes:
+      # Supabase's root certificate, so the database connection is verified
+      # (sslmode=verify-full, deploy/api.env.example).
+      - ./deploy/supabase/prod-ca-2021.crt:/etc/ssl/certs/supabase-ca.crt:ro,z
+    depends_on: [redis]
+    networks: [internal, edge]
+
+  nginx:
+    image: docker.io/library/nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["${MV_HTTP_PORT:-80}:80", "${MV_HTTPS_PORT:-443}:443"]
+    environment:
+      MV_PROXY_SECRET: ${MV_PROXY_SECRET}
+      # Fill only MV_* placeholders in the template; write /etc/nginx/nginx.conf.
+      NGINX_ENVSUBST_FILTER: "^MV_"
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+    volumes:
+      - ./deploy/nginx/api/nginx.conf.template:/etc/nginx/templates/nginx.conf.template:ro,z
+      - ./deploy/certs:/etc/nginx/certs:ro,z
+      - media:/srv/media:ro
+      - certbot-www:/var/www/certbot:ro
+    depends_on: [api]
+    networks: [edge]
+
+  # Let's Encrypt certificates (deploy/tls.sh). Run on demand, never as a daemon.
+  certbot:
+    image: docker.io/certbot/certbot:v5.7.0
+    profiles: [tools]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+      - ./deploy/certs:/certs:z
+    networks: [edge]
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+
+volumes:
+  media: {}
+  letsencrypt: {}
+  certbot-www: {}

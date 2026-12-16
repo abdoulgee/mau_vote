@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 
-// In production Nginx routes /api/* straight to the FastAPI service, so the
-// browser only ever talks to one origin. In development this rewrite gives the
-// same single-origin setup (cookies are SameSite=Strict).
+// The browser only ever talks to the web app's origin (cookies are
+// SameSite=Strict): /api/* and /media/* are forwarded to FastAPI. On a single
+// VPS Nginx routes them before they reach Next.js; with the web app on Cloudflare
+// this rewrite does it, with API_INTERNAL_URL=https://api.<your-domain>.
 const apiOrigin = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 
 // Development only: let a phone on the same Wi-Fi open the dev server through
@@ -51,6 +52,9 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Nginx added this when it fronted the site; Cloudflare Workers do not
+          // by default. Browsers ignore it on plain http (local --fast runs).
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
     ];

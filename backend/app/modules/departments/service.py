@@ -13,7 +13,9 @@ from app.modules.audit.service import AuditActor
 from app.modules.auth import service as auth_service
 from app.modules.departments.models import Department
 from app.modules.departments.schemas import (
+    MAX_EXTRA_CODES,
     AccountOut,
+    DepartmentCodesUpdate,
     DepartmentCreate,
     DepartmentOut,
     DepartmentUpdate,
@@ -125,6 +127,7 @@ def _department_outs(db: Session, departments: list[Department]) -> list[Departm
                 id=d.id,
                 name=d.name,
                 code=d.code,
+                extra_codes=list(d.extra_codes),
                 management_name=d.management_name,
                 matric_pattern=d.matric_pattern,
                 effective_matric_pattern=effective_matric_pattern(d, default_pattern),
@@ -266,6 +269,9 @@ def update_department(
             raise conflict(*_UNIQUE_VIOLATIONS["uq_departments_lower_name"])
         changes[field] = {"before": old_value, "after": new_value}
         setattr(department, field, new_value)
+        if field == "code" and new_value in department.extra_codes:
+            # The new code is now the department's own; it is no longer "extra".
+            department.extra_codes = [c for c in department.extra_codes if c != new_value]
 
     if not changes:
         return department
@@ -295,6 +301,45 @@ def update_department(
         target_type="department",
         target_id=department.id,
         meta={"changes": changes},
+    )
+    db.commit()
+    return department
+
+
+def update_extra_codes(
+    db: Session, actor: AuditActor, department_id: uuid.UUID, data: DepartmentCodesUpdate
+) -> Department:
+    """The ELCOM's list of extra matric codes. New elections start with them."""
+    department = get_department(db, department_id, for_update=True)
+    codes = [c for c in dict.fromkeys(data.extra_codes) if c != department.code]
+    if len(codes) > MAX_EXTRA_CODES:
+        raise AppError(
+            422, "EXTRA_CODES_INVALID", f"You can add at most {MAX_EXTRA_CODES} extra codes."
+        )
+    taken = db.scalar(
+        select(Department.code)
+        .where(Department.code.in_(codes), Department.id != department.id)
+        .order_by(Department.code)
+        .limit(1)
+    )
+    if taken:
+        raise conflict(
+            "CODE_BELONGS_TO_OTHER_DEPARTMENT",
+            f"{taken} is another department's code, so it cannot be added here.",
+        )
+    before = list(department.extra_codes)
+    if codes == before:
+        return department
+    department.extra_codes = codes
+    db.flush()
+    audit.record(
+        db,
+        actor,
+        "department.extra_codes_changed",
+        department_id=department.id,
+        target_type="department",
+        target_id=department.id,
+        meta={"before": before, "after": codes},
     )
     db.commit()
     return department

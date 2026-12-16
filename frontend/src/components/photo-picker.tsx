@@ -24,6 +24,7 @@ export function PhotoPicker({
   onChange,
   onRemoveCurrent,
   removing = false,
+  label = "Candidate photo",
 }: {
   id: string;
   name: string;
@@ -34,6 +35,8 @@ export function PhotoPicker({
   onChange: (file: File | null) => void;
   onRemoveCurrent?: () => void;
   removing?: boolean;
+  /** Heading when a photo is already saved. */
+  label?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<File | null>(null);
@@ -102,7 +105,7 @@ export function PhotoPicker({
 
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <p className="font-medium text-neutral-950">
-            {value ? "New photo ready" : currentUrl ? "Candidate photo" : "Add a photo (optional)"}
+            {value ? "New photo ready" : currentUrl ? label : "Add a photo (optional)"}
           </p>
           <p className="mt-0.5 text-[0.8125rem] text-neutral-600">
             {value

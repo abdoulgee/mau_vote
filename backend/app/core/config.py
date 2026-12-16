@@ -35,6 +35,19 @@ class Settings(BaseSettings):
     # a second domain for the same site). Must be https:// in production.
     extra_origins: str = ""
 
+    # Frontend hosted elsewhere (Cloudflare Workers): the web app forwards /api to this
+    # server and sends the visitor's IP in X-MV-Client-IP together with this
+    # shared secret (X-MV-Proxy-Secret). The IP header is trusted only when the
+    # secret matches; otherwise the connecting address is used. Leave unset
+    # when Nginx on the same server is the only way in.
+    proxy_secret: str | None = Field(default=None, min_length=32)
+
+    # Connection pool per process (the API runs several workers, plus the
+    # worker process). Lower these for a hosted database with a connection cap
+    # such as Supabase: total = processes x (pool_size + max_overflow).
+    db_pool_size: int = Field(default=10, ge=1)
+    db_max_overflow: int = Field(default=10, ge=0)
+
     csrf_secret: str = Field(min_length=32)
     # Key for HMAC-ing voting codes. Required in production; development falls
     # back to a value derived from the CSRF secret.

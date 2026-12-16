@@ -233,10 +233,21 @@ def offer_first_admin() -> None:
         return
     print("\nNo System Admin account exists yet. Let's create one.")
     username = input("Username [admin]: ").strip() or "admin"
-    subprocess.run(
-        [sys.executable, "-m", "app.cli", "create-admin", "--username", username],
-        cwd=HERE,
-        check=False,
+    # A rejected password (too short, mismatch) asks again instead of starting
+    # the app with no account anyone can sign in to.
+    for attempt in range(3):
+        result = subprocess.run(
+            [sys.executable, "-m", "app.cli", "create-admin", "--username", username],
+            cwd=HERE,
+            check=False,
+        )
+        if result.returncode == 0:
+            return
+        if attempt < 2:
+            print("Try again (at least 12 characters).")
+    sys.exit(
+        "No System Admin was created, so nobody could sign in. Run this again, or:\n"
+        f"  cd backend && .venv/bin/python -m app.cli create-admin --username {username}"
     )
 
 

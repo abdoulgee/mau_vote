@@ -120,7 +120,13 @@ export default function DepartmentDetailPage() {
     <>
       <PageHeader
         back={{ href: "/admin/departments", label: "All departments" }}
-        meta={<span className="font-mono">{d.code}</span>}
+        meta={
+          <span className="font-mono">
+            {d.code}
+            {d.extra_codes.length > 0 && <span className="font-sans"> · also accepts </span>}
+            {d.extra_codes.join(", ")}
+          </span>
+        }
         title={d.name}
         description={`Management (ELCOM): ${d.management_name}`}
         actions={<div><AccountBadge dept={d} /></div>}

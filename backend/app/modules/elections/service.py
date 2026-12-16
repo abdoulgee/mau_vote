@@ -167,7 +167,9 @@ def create_election(
     election = Election(
         department_id=department.id,
         department_code=department.code,
-        accepted_codes=[department.code],
+        # Extra codes beyond the per-election limit are dropped (the department
+        # limit is the same today, so this only guards against drift).
+        accepted_codes=[department.code, *department.extra_codes][: MAX_EXTRA_CODES + 1],
         title=data.title,
         year=data.year,
         slug=slug,

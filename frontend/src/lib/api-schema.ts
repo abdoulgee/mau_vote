@@ -500,6 +500,42 @@ export interface paths {
         patch: operations["update_settings_api_v1_admin_settings_patch"];
         trace?: never;
     };
+    "/api/v1/admin/university": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_admin_university_get"];
+        /** Update Profile */
+        put: operations["update_profile_api_v1_admin_university_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/university/people/{person_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload Photo */
+        put: operations["upload_photo_api_v1_admin_university_people__person_id__photo_put"];
+        post?: never;
+        /** Remove Photo */
+        delete: operations["remove_photo_api_v1_admin_university_people__person_id__photo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
@@ -697,6 +733,40 @@ export interface paths {
         /** Elcom Dashboard */
         get: operations["elcom_dashboard_api_v1_elcom_dashboard_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elcom/department": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Elcom Department */
+        get: operations["elcom_department_api_v1_elcom_department_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elcom/department/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Department Codes */
+        put: operations["update_department_codes_api_v1_elcom_department_codes_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1563,6 +1633,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/university": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Profile */
+        get: operations["public_profile_api_v1_public_university_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1699,6 +1786,11 @@ export interface components {
             title: string;
             /** Unopposed */
             unopposed: boolean;
+        };
+        /** Body_upload_photo_api_v1_admin_university_people__person_id__photo_put */
+        Body_upload_photo_api_v1_admin_university_people__person_id__photo_put: {
+            /** Photo */
+            photo: string;
         };
         /** Body_upload_photo_api_v1_elcom_elections__election_id__candidates__candidate_id__photo_put */
         Body_upload_photo_api_v1_elcom_elections__election_id__candidates__candidate_id__photo_put: {
@@ -1881,6 +1973,25 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** CoreValueIn */
+        CoreValueIn: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
+        /** CoreValueOut */
+        CoreValueOut: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
+        /** DepartmentCodesUpdate */
+        DepartmentCodesUpdate: {
+            /** Extra Codes */
+            extra_codes: string[];
+        };
         /** DepartmentCreate */
         DepartmentCreate: {
             /** Code */
@@ -1911,6 +2022,8 @@ export interface components {
             created_at: string;
             /** Effective Matric Pattern */
             effective_matric_pattern: string;
+            /** Extra Codes */
+            extra_codes: string[];
             /**
              * Id
              * Format: uuid
@@ -1976,6 +2089,8 @@ export interface components {
             code: string;
             /** Effective Matric Pattern */
             effective_matric_pattern: string;
+            /** Extra Codes */
+            extra_codes: string[];
             /**
              * Id
              * Format: uuid
@@ -2489,6 +2604,36 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** PersonIn */
+        PersonIn: {
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "vice_chancellor" | "principal_officer" | "governance";
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "vice_chancellor" | "principal_officer" | "governance";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Role */
+            role: string;
+        };
         /** PositionCreate */
         PositionCreate: {
             /**
@@ -2992,6 +3137,74 @@ export interface components {
             taken_at: string;
             /** Voted */
             voted: number;
+        };
+        /**
+         * UniversityOut
+         * @description What the home page shows about the university. Editable by the System Admin.
+         */
+        UniversityOut: {
+            /** About */
+            about: string;
+            /** Address */
+            address: string;
+            /** Core Values */
+            core_values: components["schemas"]["CoreValueOut"][];
+            /** Email */
+            email: string;
+            /** Established */
+            established: number;
+            /** Faculties */
+            faculties: string[];
+            /** Former Name */
+            former_name: string;
+            /** Location */
+            location: string;
+            /** Mission */
+            mission: string;
+            /** Motto */
+            motto: string;
+            /** Name */
+            name: string;
+            /** People */
+            people: components["schemas"]["PersonOut"][];
+            /** Vision */
+            vision: string;
+            /** Website */
+            website: string;
+        };
+        /**
+         * UniversityUpdate
+         * @description The whole profile, replaced in one save.
+         */
+        UniversityUpdate: {
+            /** About */
+            about: string;
+            /** Address */
+            address: string;
+            /** Core Values */
+            core_values: components["schemas"]["CoreValueIn"][];
+            /** Email */
+            email: string;
+            /** Established */
+            established: number;
+            /** Faculties */
+            faculties: string[];
+            /** Former Name */
+            former_name: string;
+            /** Location */
+            location: string;
+            /** Mission */
+            mission: string;
+            /** Motto */
+            motto: string;
+            /** Name */
+            name: string;
+            /** People */
+            people: components["schemas"]["PersonIn"][];
+            /** Vision */
+            vision: string;
+            /** Website */
+            website: string;
         };
         /**
          * UnopposedRule
@@ -4071,6 +4284,125 @@ export interface operations {
             };
         };
     };
+    get_profile_api_v1_admin_university_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversityOut"];
+                };
+            };
+        };
+    };
+    update_profile_api_v1_admin_university_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UniversityUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_photo_api_v1_admin_university_people__person_id__photo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_photo_api_v1_admin_university_people__person_id__photo_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_photo_api_v1_admin_university_people__person_id__photo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_password_api_v1_auth_change_password_post: {
         parameters: {
             query?: never;
@@ -4399,6 +4731,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ElcomDashboardOut"];
+                };
+            };
+        };
+    };
+    elcom_department_api_v1_elcom_department_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElcomDepartmentOut"];
+                };
+            };
+        };
+    };
+    update_department_codes_api_v1_elcom_department_codes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentCodesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElcomDepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6304,6 +6689,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_profile_api_v1_public_university_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversityOut"];
                 };
             };
         };

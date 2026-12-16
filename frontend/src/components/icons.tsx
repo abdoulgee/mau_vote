@@ -31,6 +31,7 @@ const PATHS = {
   camera: "M4 8h3l1.5-2.5h7L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
   rotate: "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4",
   minus: "M5 12h14",
+  university: "M3 20h18M4 9h16M12 3.5 20 9H4zM6 9v8.5M10 9v8.5M14 9v8.5M18 9v8.5M4.5 17.5h15",
 } as const;
 
 export type IconName = keyof typeof PATHS;

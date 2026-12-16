@@ -18,6 +18,7 @@ from app.modules.reports import router as reports_router
 from app.modules.results import router as results_router
 from app.modules.settings import router as settings_router
 from app.modules.system_admin import router as system_admin_router
+from app.modules.university import router as university_router
 from app.modules.voter_registry import router as registry_router
 from app.modules.voting import router as voting_router
 
@@ -67,6 +68,8 @@ def create_app() -> FastAPI:
     api.include_router(reports_router.router)
     api.include_router(reports_router.elcom_router)
     api.include_router(settings_router.router)
+    api.include_router(university_router.admin_router)
+    api.include_router(university_router.public_router)
     api.include_router(results_router.public_router)
     app.include_router(api)
 

@@ -1,0 +1,36 @@
+// Cloudflare Worker that serves the web app (docs/DEPLOY-CLOUDFLARE.md).
+// Built with @opennextjs/cloudflare: `npm run cf:build`, then `npm run cf:deploy`.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "mauvote-web",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference; the service name must match the worker name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "mauvote-web"
+		}
+	],
+	// Resizes the university gate photo (next/image). Uploaded photos are
+	// already resized by the API and skip this.
+	"images": {
+		"binding": "IMAGES"
+	},
+	// MV_PROXY_SECRET is a secret: `npx wrangler secret put MV_PROXY_SECRET`.
+	// API_INTERNAL_URL is read at BUILD time (next.config.ts rewrites), so set
+	// it in the build environment, not here.
+	"vars": {
+		// Cloudflare sets this header to the visitor's IP and overwrites any
+		// value a browser sends.
+		"MV_CLIENT_IP_HEADER": "cf-connecting-ip"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

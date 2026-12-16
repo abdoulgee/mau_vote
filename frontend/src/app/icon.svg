@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="16" fill="#3d4bf5"/>
-  <path d="M9.2 14.6c1.5 1 2.9 2.5 4 4.2.3.4.8.4 1-.1 1.9-4 4.6-7.3 8.6-9.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="9.5" y="22.5" width="13" height="2.2" rx="1.1" fill="#a6f17c"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MAU VOTE"><title>MAU VOTE</title><g transform="translate(0 0) scale(1.0)"><rect width="64" height="64" rx="18" fill="#d07348"/><path d="M17 45V21.5L30.5 38 49 16" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="45" r="4.5" fill="#f5d060"/></g></svg>

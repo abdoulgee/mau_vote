@@ -412,6 +412,20 @@
         "title": "BallotPositionOut",
         "type": "object"
       },
+      "Body_upload_photo_api_v1_admin_university_people__person_id__photo_put": {
+        "properties": {
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo"
+        ],
+        "title": "Body_upload_photo_api_v1_admin_university_people__person_id__photo_put",
+        "type": "object"
+      },
       "Body_upload_photo_api_v1_elcom_elections__election_id__candidates__candidate_id__photo_put": {
         "properties": {
           "photo": {
@@ -1031,6 +1045,65 @@
         "title": "CloseRequest",
         "type": "object"
       },
+      "CoreValueIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "title": "CoreValueIn",
+        "type": "object"
+      },
+      "CoreValueOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "title": "CoreValueOut",
+        "type": "object"
+      },
+      "DepartmentCodesUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "extra_codes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Extra Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "extra_codes"
+        ],
+        "title": "DepartmentCodesUpdate",
+        "type": "object"
+      },
       "DepartmentCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1119,6 +1192,13 @@
             "title": "Effective Matric Pattern",
             "type": "string"
           },
+          "extra_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Codes",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1157,6 +1237,7 @@
           "id",
           "name",
           "code",
+          "extra_codes",
           "management_name",
           "matric_pattern",
           "effective_matric_pattern",
@@ -1322,6 +1403,13 @@
             "title": "Effective Matric Pattern",
             "type": "string"
           },
+          "extra_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Codes",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1340,6 +1428,7 @@
           "id",
           "name",
           "code",
+          "extra_codes",
           "management_name",
           "effective_matric_pattern"
         ],
@@ -2966,6 +3055,96 @@
         "title": "ParticipationRow",
         "type": "object"
       },
+      "PersonIn": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "enum": [
+              "vice_chancellor",
+              "principal_officer",
+              "governance"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "group"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "group": {
+            "enum": [
+              "vice_chancellor",
+              "principal_officer",
+              "governance"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "group",
+          "photo_url"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
       "PositionCreate": {
         "additionalProperties": false,
         "properties": {
@@ -4492,6 +4671,203 @@
           "voted"
         ],
         "title": "TurnoutPoint",
+        "type": "object"
+      },
+      "UniversityOut": {
+        "description": "What the home page shows about the university. Editable by the System Admin.",
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "core_values": {
+            "items": {
+              "$ref": "#/components/schemas/CoreValueOut"
+            },
+            "title": "Core Values",
+            "type": "array"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "established": {
+            "title": "Established",
+            "type": "integer"
+          },
+          "faculties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Faculties",
+            "type": "array"
+          },
+          "former_name": {
+            "title": "Former Name",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "mission": {
+            "title": "Mission",
+            "type": "string"
+          },
+          "motto": {
+            "title": "Motto",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "vision": {
+            "title": "Vision",
+            "type": "string"
+          },
+          "website": {
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "former_name",
+          "established",
+          "motto",
+          "location",
+          "address",
+          "email",
+          "website",
+          "vision",
+          "mission",
+          "about",
+          "core_values",
+          "faculties",
+          "people"
+        ],
+        "title": "UniversityOut",
+        "type": "object"
+      },
+      "UniversityUpdate": {
+        "additionalProperties": false,
+        "description": "The whole profile, replaced in one save.",
+        "properties": {
+          "about": {
+            "maxLength": 4000,
+            "title": "About",
+            "type": "string"
+          },
+          "address": {
+            "maxLength": 300,
+            "title": "Address",
+            "type": "string"
+          },
+          "core_values": {
+            "items": {
+              "$ref": "#/components/schemas/CoreValueIn"
+            },
+            "maxItems": 8,
+            "title": "Core Values",
+            "type": "array"
+          },
+          "email": {
+            "maxLength": 160,
+            "pattern": "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "established": {
+            "maximum": 2100.0,
+            "minimum": 1800.0,
+            "title": "Established",
+            "type": "integer"
+          },
+          "faculties": {
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Faculties",
+            "type": "array"
+          },
+          "former_name": {
+            "maxLength": 160,
+            "title": "Former Name",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 300,
+            "title": "Location",
+            "type": "string"
+          },
+          "mission": {
+            "maxLength": 600,
+            "title": "Mission",
+            "type": "string"
+          },
+          "motto": {
+            "maxLength": 160,
+            "title": "Motto",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonIn"
+            },
+            "maxItems": 30,
+            "title": "People",
+            "type": "array"
+          },
+          "vision": {
+            "maxLength": 600,
+            "title": "Vision",
+            "type": "string"
+          },
+          "website": {
+            "maxLength": 200,
+            "pattern": "^$|^https://\\S+$",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "former_name",
+          "established",
+          "motto",
+          "location",
+          "address",
+          "email",
+          "website",
+          "vision",
+          "mission",
+          "about",
+          "core_values",
+          "faculties",
+          "people"
+        ],
+        "title": "UniversityUpdate",
         "type": "object"
       },
       "UnopposedRule": {
@@ -6477,6 +6853,158 @@
         ]
       }
     },
+    "/api/v1/admin/university": {
+      "get": {
+        "operationId": "get_profile_api_v1_admin_university_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "admin: university"
+        ]
+      },
+      "put": {
+        "operationId": "update_profile_api_v1_admin_university_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UniversityUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Profile",
+        "tags": [
+          "admin: university"
+        ]
+      }
+    },
+    "/api/v1/admin/university/people/{person_id}/photo": {
+      "delete": {
+        "operationId": "remove_photo_api_v1_admin_university_people__person_id__photo_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Photo",
+        "tags": [
+          "admin: university"
+        ]
+      },
+      "put": {
+        "operationId": "upload_photo_api_v1_admin_university_people__person_id__photo_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photo_api_v1_admin_university_people__person_id__photo_put"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Photo",
+        "tags": [
+          "admin: university"
+        ]
+      }
+    },
     "/api/v1/auth/change-password": {
       "post": {
         "operationId": "change_password_api_v1_auth_change_password_post",
@@ -6914,6 +7442,68 @@
           }
         },
         "summary": "Elcom Dashboard",
+        "tags": [
+          "elcom"
+        ]
+      }
+    },
+    "/api/v1/elcom/department": {
+      "get": {
+        "operationId": "elcom_department_api_v1_elcom_department_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElcomDepartmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Elcom Department",
+        "tags": [
+          "elcom"
+        ]
+      }
+    },
+    "/api/v1/elcom/department/codes": {
+      "put": {
+        "operationId": "update_department_codes_api_v1_elcom_department_codes_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentCodesUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElcomDepartmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Department Codes",
         "tags": [
           "elcom"
         ]
@@ -9860,6 +10450,27 @@
         "summary": "Voting Info",
         "tags": [
           "public: voting"
+        ]
+      }
+    },
+    "/api/v1/public/university": {
+      "get": {
+        "operationId": "public_profile_api_v1_public_university_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Profile",
+        "tags": [
+          "public"
         ]
       }
     }

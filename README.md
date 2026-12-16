@@ -8,7 +8,8 @@ with a form (or simply vote in open mode) and vote from their phone.
 The design (threat model, data model, state machine) is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Election-day procedures, incidents, backups and the restore drill are in
 [docs/RUNBOOK.md](docs/RUNBOOK.md). Which test covers which requirement is in [docs/TESTING.md](docs/TESTING.md).
-To put it on a server, follow [docs/DEPLOY.md](docs/DEPLOY.md); before the first real election, run the
+To put it on a server, follow [docs/DEPLOY.md](docs/DEPLOY.md) (one VPS) or
+[docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md) (web app on Cloudflare, API on a VPS, database on Supabase); before the first real election, run the
 [pilot](docs/PILOT.md).
 
 ## Status
@@ -255,6 +256,8 @@ docs/       architecture, deployment, operations runbook, testing, pilot plan
   authenticity rests on the hash matching the public results page.
 
 ## Deployment (single VPS)
+
+For the split setup (Cloudflare + VPS + Supabase) see [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md) instead.
 
 The full step-by-step guide (server preparation, HTTPS with Let's Encrypt, backups, cron, the
 staging rehearsal) is [docs/DEPLOY.md](docs/DEPLOY.md). In short:

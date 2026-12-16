@@ -4,12 +4,13 @@ import { buttonClass } from "@/components/button-class";
 import { Icon } from "@/components/icons";
 import { HeroCards } from "@/components/illustrations";
 import { PublicElections } from "@/components/public-elections";
+import { UniversityContact, UniversitySections } from "@/components/university";
 import { Wordmark } from "@/components/ui";
 
-// Each step is a card in the reference palette (Honestpoll): mint, coral, citron.
+// Each step is a card in the reference palette (Honestpoll): mint, sand, citron.
 const STEPS = [
   { title: "Register", text: "Open your department's link and enter your matric number.", tone: "bg-mint" },
-  { title: "Keep your code", text: "You receive a voting code once. Screenshot it or write it down.", tone: "bg-coral" },
+  { title: "Keep your code", text: "You receive a voting code once. Screenshot it or write it down.", tone: "bg-sand" },
   { title: "Vote", text: "On voting day, enter your matric number and code, then choose.", tone: "bg-citron" },
 ] as const;
 
@@ -20,9 +21,16 @@ export default function Home() {
         <Link href="/" aria-label="MAU VOTE home" className="rounded-full">
           <Wordmark />
         </Link>
-        <Link href="/login" className={buttonClass("secondary", "min-h-10 px-4 sm:min-h-10")}>
-          Staff sign in
-        </Link>
+        <div className="flex items-center gap-1">
+          <span className="hidden sm:contents">
+            <a href="#university" className={buttonClass("ghost", "min-h-10 px-4 sm:min-h-10")}>
+              The university
+            </a>
+          </span>
+          <Link href="/login" className={buttonClass("secondary", "min-h-10 px-4 sm:min-h-10")}>
+            Staff sign in
+          </Link>
+        </div>
       </header>
 
       <main>
@@ -79,11 +87,16 @@ export default function Home() {
             </ol>
           </div>
         </section>
+
+        <UniversitySections />
       </main>
 
       <footer className="mx-auto max-w-6xl px-5 pt-6 pb-10 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[28px] bg-surface px-6 py-5 text-sm text-neutral-600">
-          <span>MAU VOTE · Departmental elections, Modibbo Adama University Yola</span>
+          <span>
+            MAU VOTE · Departmental elections, Modibbo Adama University, Yola
+            <UniversityContact />
+          </span>
           <span className="inline-flex items-center gap-2">
             <Icon name="lock" className="size-4" />
             Secret ballot · One vote per student

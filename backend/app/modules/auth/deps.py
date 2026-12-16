@@ -6,6 +6,9 @@ require_admin / require_elcom at router level so no endpoint can be added
 without an authorization check.
 """
 
+import contextlib
+import hmac
+import ipaddress
 import uuid
 from dataclasses import dataclass
 from typing import Annotated
@@ -13,6 +16,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import AppError, forbidden
 from app.core.security import csrf_token_valid
@@ -94,7 +98,21 @@ def require_elcom(principal: Annotated[Principal, Depends(get_principal)]) -> Pr
     return principal
 
 
+CLIENT_IP_HEADER = "x-mv-client-ip"
+PROXY_SECRET_HEADER = "x-mv-proxy-secret"  # noqa: S105 (a header name)
+
+
 def client_ip(request: Request) -> str | None:
+    # Frontend on another host (Cloudflare): its proxy sends the visitor's IP with
+    # the shared secret. Without a matching secret the header is ignored, so a
+    # caller cannot pick their own IP to dodge rate limits.
+    secret = get_settings().proxy_secret
+    if secret:
+        sent = request.headers.get(PROXY_SECRET_HEADER, "")
+        if hmac.compare_digest(sent.encode(), secret.encode()):
+            forwarded = request.headers.get(CLIENT_IP_HEADER, "").strip()
+            with contextlib.suppress(ValueError):
+                return str(ipaddress.ip_address(forwarded))
     # Behind Nginx, uvicorn's --proxy-headers (restricted to the proxy's address
     # via --forwarded-allow-ips) makes request.client the real client.
     return request.client.host if request.client else None

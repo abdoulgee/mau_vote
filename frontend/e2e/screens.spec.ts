@@ -73,6 +73,7 @@ test("screens", async ({ page, browser }) => {
     [`/elcom/elections/${electionId}/settings`, "elcom-settings"],
     [`/elcom/elections/${electionId}/voter-form`, "elcom-voter-form"],
     [`/elcom/elections/${electionId}/voters`, "elcom-voters"],
+    ["/elcom/settings", "elcom-settings"],
     ["/elcom/profile", "elcom-profile"],
   ]) {
     await elcomPage.goto(path); await shot(elcomPage, name);
@@ -118,6 +119,7 @@ test("screens", async ({ page, browser }) => {
     ["/admin/reports", "admin-reports"],
     ["/admin/audit", "admin-audit"],
     ["/admin/settings", "admin-settings"],
+    ["/admin/university", "admin-university"],
     ["/admin/profile", "admin-profile"],
   ]) {
     await adminPage.goto(path); await shot(adminPage, name);

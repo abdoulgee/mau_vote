@@ -10,8 +10,12 @@ import { NextResponse, type NextRequest } from "next/server";
  *    page chunks, and Turnstile when it is configured).
  * 2. An optimistic redirect to /login for the signed-in areas. This is NOT an
  *    authorization check: the API authorizes every request itself.
+ *
+ * For /api requests it only does one thing (see forwardClientIp).
  */
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/api/")) return forwardClientIp(request);
+
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce);
 
@@ -53,6 +57,32 @@ function contentSecurityPolicy(nonce: string): string {
   ].join("; ");
 }
 
+/**
+ * When the web app is hosted apart from the API (Cloudflare), every /api request
+ * reaches FastAPI from the host's own servers, so the API would see their IP
+ * instead of the visitor's and rate-limit everyone together. With
+ * MV_PROXY_SECRET set (the same value on both sides), the visitor's IP is
+ * passed on in X-MV-Client-IP with the secret; the API trusts that header
+ * only when the secret matches. Whatever a browser sent in these headers is
+ * replaced. MV_CLIENT_IP_HEADER names the header the host sets and overwrites
+ * itself: cf-connecting-ip on Cloudflare (the default), x-real-ip on Vercel.
+ */
+function forwardClientIp(request: NextRequest): NextResponse {
+  const secret = process.env.MV_PROXY_SECRET;
+  const headers = new Headers(request.headers);
+  headers.delete("x-mv-client-ip");
+  headers.delete("x-mv-proxy-secret");
+  if (secret) {
+    const source = process.env.MV_CLIENT_IP_HEADER || "cf-connecting-ip";
+    const ip = request.headers.get(source)?.split(",")[0]?.trim();
+    if (ip) {
+      headers.set("x-mv-client-ip", ip);
+      headers.set("x-mv-proxy-secret", secret);
+    }
+  }
+  return NextResponse.next({ request: { headers } });
+}
+
 function withHeaders(original: Headers, extra: Record<string, string>): Headers {
   const headers = new Headers(original);
   for (const [key, value] of Object.entries(extra)) headers.set(key, value);
@@ -67,6 +97,8 @@ function redirectToLogin(request: NextRequest): NextResponse {
 
 export const config = {
   matcher: [
+    // API calls, forwarded to FastAPI by the rewrite in next.config.ts.
+    "/api/:path*",
     {
       // Pages only: not the API, media or static build files.
       source: "/((?!api/|media/|_next/static|_next/image|favicon.ico).*)",

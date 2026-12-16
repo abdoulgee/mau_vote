@@ -9,8 +9,8 @@ function cx(...classes: (string | false | null | undefined)[]) {
 export type ButtonVariant = "primary" | "light" | "dark" | "secondary" | "danger" | "dangerOutline" | "ghost";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  // Electric blue: the one action that moves the task forward.
-  primary: "bg-brand-500 text-white hover:bg-[#3341e6] active:bg-[#2b38d1]",
+  // MAU terracotta: the one action that moves the task forward.
+  primary: "bg-brand-500 text-white hover:bg-[#a7522b] active:bg-[#8c4524]",
   // White pill: the main action on black screens.
   light: "bg-white text-ink hover:bg-neutral-200 active:bg-neutral-300 [.theme-dark_&]:hover:bg-[#e8e8ea]",
   dark: "bg-ink text-white hover:bg-neutral-800 active:bg-neutral-700",

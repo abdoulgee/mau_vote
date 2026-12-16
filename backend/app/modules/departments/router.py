@@ -15,7 +15,9 @@ from app.modules.auth.deps import (
 )
 from app.modules.auth.service import reset_link
 from app.modules.departments import service
+from app.modules.departments.models import Department
 from app.modules.departments.schemas import (
+    DepartmentCodesUpdate,
     DepartmentCreate,
     DepartmentCreatedOut,
     DepartmentOut,
@@ -129,21 +131,26 @@ def revoke_account_sessions(
 elcom_router = APIRouter(prefix="/elcom", tags=["elcom"], dependencies=[Depends(require_elcom)])
 
 
+def _elcom_department_out(db: DbSession, department: Department) -> ElcomDepartmentOut:
+    return ElcomDepartmentOut(
+        id=department.id,
+        name=department.name,
+        code=department.code,
+        extra_codes=list(department.extra_codes),
+        management_name=department.management_name,
+        effective_matric_pattern=service.effective_matric_pattern(
+            department, settings_service.default_matric_pattern(db)
+        ),
+    )
+
+
 @elcom_router.get("/dashboard", response_model=ElcomDashboardOut)
 def elcom_dashboard(principal: ElcomPrincipal, db: DbSession) -> ElcomDashboardOut:
     department = service.get_department(db, principal.own_department_id)
     account = service.get_account(db, principal.own_department_id)
     current = current_election(db, department.id)
     return ElcomDashboardOut(
-        department=ElcomDepartmentOut(
-            id=department.id,
-            name=department.name,
-            code=department.code,
-            management_name=department.management_name,
-            effective_matric_pattern=service.effective_matric_pattern(
-                department, settings_service.default_matric_pattern(db)
-            ),
-        ),
+        department=_elcom_department_out(db, department),
         account=ElcomAccountSummary(username=account.username, last_login_at=account.last_login_at),
         current_election=views.summaries(db, [current])[0] if current else None,
         elections_total=db.scalar(
@@ -153,3 +160,16 @@ def elcom_dashboard(principal: ElcomPrincipal, db: DbSession) -> ElcomDashboardO
         )
         or 0,
     )
+
+
+@elcom_router.get("/department", response_model=ElcomDepartmentOut)
+def elcom_department(principal: ElcomPrincipal, db: DbSession) -> ElcomDepartmentOut:
+    return _elcom_department_out(db, service.get_department(db, principal.own_department_id))
+
+
+@elcom_router.put("/department/codes", response_model=ElcomDepartmentOut)
+def update_department_codes(
+    body: DepartmentCodesUpdate, principal: ElcomPrincipal, actor: Actor, db: DbSession
+) -> ElcomDepartmentOut:
+    department = service.update_extra_codes(db, actor, principal.own_department_id, body)
+    return _elcom_department_out(db, department)

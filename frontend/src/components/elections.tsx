@@ -126,7 +126,7 @@ function Manifesto({ text, onInk = false }: { text: string; onInk?: boolean }) {
 // Position cards cycle through the reference palette (Honestpoll).
 const POSITION_TONES = [
   { card: "bg-mint text-ink", chip: "bg-ink/10" },
-  { card: "bg-coral text-ink", chip: "bg-ink/10" },
+  { card: "bg-sand text-ink", chip: "bg-ink/10" },
   { card: "bg-citron text-ink", chip: "bg-ink/10" },
   { card: "bg-brand-500 text-white", chip: "bg-white/15" },
 ];

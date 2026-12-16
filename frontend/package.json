@@ -10,16 +10,20 @@
     "typecheck": "tsc --noEmit",
     "gen:api": "cd ../backend && PYTHONPATH=. .venv/bin/python scripts/export_openapi.py > ../frontend/openapi.json && cd ../frontend && openapi-typescript openapi.json -o src/lib/api-schema.ts",
     "test:e2e": "playwright test",
-    "screens": "playwright test screens"
+    "screens": "playwright test screens",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.2",
-    "next": "16.4.5",
+    "next": "16.5.2",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
@@ -27,9 +31,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.5",
+    "eslint-config-next": "16.5.2",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.175.0"
   }
 }
